@@ -374,7 +374,7 @@ function loadLeaflet(){if(LMAP)return;const sc=document.createElement('script');
  document.head.appendChild(sc);}
 
 /* Google Maps first; falls back to OpenStreetMap, then to the drawn map */
-const GKEY='AIzaSyCCwlACTJktYXre5vl60oVCn9rM1dBMNFw';
+const GKEY='AIzaSyAZfGubpUjkUSkBxRxzoQj8h8toPn9n6sw';
 let GMAP=null;const GM={};let GIW=null,gFallen=false;
 function gFallback(){if(gFallen)return;gFallen=true;GMAP=null;const g=document.getElementById('gmap');g.hidden=true;g.innerHTML='';loadLeaflet();}
 window.gm_authFailure=gFallback;
