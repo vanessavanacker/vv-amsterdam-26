@@ -61,7 +61,9 @@ h1{font:400 clamp(38px,6vw,56px)/1.05 "Instrument Serif",Georgia,serif;margin:0;
 .sub a{color:#fff}
 .fig{position:relative;height:clamp(340px,60vw,520px);margin-top:20px;border-radius:14px;overflow:hidden;background:var(--land)}
 .fig>svg{position:absolute;inset:0;width:100%;height:100%}
-#lmap{position:absolute;inset:0;z-index:1;font:14px Inter,sans-serif}
+#lmap,#gmap{position:absolute;inset:0;z-index:1;font:14px Inter,sans-serif}
+.gm-style .gm-style-iw-c{padding:12px 14px!important}.gm-style .gm-style-iw-d{overflow:auto!important}.gpop h4{margin:0 0 2px;font:400 20px/1.15 'Instrument Serif',Georgia,serif;color:#141a2e}.gpop p{margin:4px 0;color:#5b6378;font-size:13px}
+.locbtn.g{margin:10px}
 .lpin{width:22px;height:22px;border-radius:50%;border:2.5px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.35)}.lpin.hotel{width:30px;height:30px;display:grid;place-items:center;color:#fff;font:700 14px Inter,sans-serif}
 .leaflet-popup-content{margin:12px 14px;min-width:190px}.leaflet-popup-content h4{margin:0 0 2px;font:400 20px/1.15 'Instrument Serif',Georgia,serif}.leaflet-popup-content p{margin:4px 0;color:#5b6378;font-size:13px}
 .pact{display:flex;gap:8px;margin-top:8px}.pact a,.pact button{display:inline-flex;align-items:center;min-height:34px;padding:0 10px;border-radius:8px;border:1px solid #d5dbe8;background:#fff;color:#141a2e!important;text-decoration:none;font:600 13px Inter,sans-serif;cursor:pointer}.pact a.go{background:#1d3fbf;border-color:#1d3fbf;color:#fff!important}
@@ -123,7 +125,7 @@ footer{color:var(--mute);font-size:13px;border-top:1px solid var(--line)}
     <div class="wx" id="wx"></div>
     <div class="rem"><button id="rem" class="rbtn">Turn on reminders</button><span id="remmsg"></span></div>
     <p class="install" id="install" hidden>Add to your Home Screen: tap <b>Share</b>, then <b>Add to Home Screen</b>. After that it works offline.</p>
-    <div class="fig" id="fig"><svg id="map" role="img" aria-label="Map of central Amsterdam with area pins"></svg><div id="lmap" hidden></div></div>
+    <div class="fig" id="fig"><svg id="map" role="img" aria-label="Map of central Amsterdam with area pins"></svg><div id="lmap" hidden></div><div id="gmap" hidden></div></div>
     <p class="legend" id="legend">Tap an area to show only its places. Numbers show how many places are in each area.</p>
   </div>
 </header>
@@ -299,6 +301,7 @@ document.getElementById('days').addEventListener('click',e=>{const b=e.target.cl
 const svg=document.getElementById('map'),fig=document.getElementById('fig');
 const B={w:4.848,e:4.937,s:52.3485,n:52.3815},K=Math.cos(52.365*Math.PI/180);
 function drawMap(){
+ if(GMAP){gmapSync();return;}
  if(LMAP){lmapSync();return;}
  const W=fig.clientWidth,H=fig.clientHeight;if(!W||!H)return;
  const kmW=(B.e-B.w)*111.32*K,kmH=(B.n-B.s)*111.32,sc=Math.min(W/kmW,H/kmH)*0.94;
@@ -365,9 +368,45 @@ function initLeaflet(){
   cat='all';area=null;hl=b.dataset.card;showTab('places');render();const c=document.getElementById(hl);if(c)c.scrollIntoView({behavior:'smooth',block:'center'});});
  lmapSync();
 }
-{const sc=document.createElement('script');sc.src='https://unpkg.com/leaflet@1.9.4/dist/leaflet.js';sc.crossOrigin='';
+function loadLeaflet(){if(LMAP)return;const sc=document.createElement('script');sc.src='https://unpkg.com/leaflet@1.9.4/dist/leaflet.js';sc.crossOrigin='';
  sc.onload=()=>{try{initLeaflet();}catch(e){LMAP=null;document.getElementById('lmap').hidden=true;svg.style.display='';drawMap();}};
  document.head.appendChild(sc);}
+
+/* Google Maps first; falls back to OpenStreetMap, then to the drawn map */
+const GKEY='AIzaSyCCwlACTJktYXre5vl60oVCn9rM1dBMNFw';
+let GMAP=null;const GM={};let GIW=null,gFallen=false;
+function gFallback(){if(gFallen)return;gFallen=true;GMAP=null;const g=document.getElementById('gmap');g.hidden=true;g.innerHTML='';loadLeaflet();}
+window.gm_authFailure=gFallback;
+function gmapSync(){if(!GMAP)return;for(const p of P)GM[p.id].setVisible(cat==='all'||p.cat===cat);}
+window.initGMap=function(){
+ try{
+  const el=document.getElementById('gmap');el.hidden=false;svg.style.display='none';
+  document.getElementById('legend').textContent='Tap a pin for today’s hours and directions. Use two fingers to move the map.';
+  GMAP=new google.maps.Map(el,{center:{lat:52.362,lng:4.89},zoom:13,gestureHandling:'cooperative',mapTypeControl:false,fullscreenControl:false,streetViewControl:true,clickableIcons:true,
+   zoomControlOptions:{position:google.maps.ControlPosition.RIGHT_BOTTOM}});
+  GIW=new google.maps.InfoWindow({maxWidth:270});
+  const bounds=new google.maps.LatLngBounds();
+  for(const p of P){const hotel=p.cat==='stay';
+   const m=new google.maps.Marker({position:{lat:p.la,lng:p.lo},map:GMAP,title:p.n,zIndex:hotel?1000:1,
+    label:hotel?{text:'H',color:'#fff',fontWeight:'700',fontSize:'13px'}:undefined,
+    icon:{path:google.maps.SymbolPath.CIRCLE,scale:hotel?14:10,fillColor:CAT[p.cat].c,fillOpacity:1,strokeColor:'#fff',strokeWeight:2.5}});
+   m.addListener('click',()=>{GIW.setContent('<div class="gpop">'+popupHtml(p)+'</div>');GIW.open({map:GMAP,anchor:m});});
+   GM[p.id]=m;bounds.extend(m.getPosition());}
+  GMAP.fitBounds(bounds,32);
+  const b=document.createElement('button');b.className='locbtn g';b.type='button';b.textContent='Locate me';let me=null;
+  b.onclick=()=>{if(!navigator.geolocation){b.textContent='Not available';return;}b.textContent='Locating…';
+   navigator.geolocation.getCurrentPosition(pos=>{const ll={lat:pos.coords.latitude,lng:pos.coords.longitude};
+    if(me)me.setPosition(ll);else me=new google.maps.Marker({position:ll,map:GMAP,zIndex:2000,title:'You',icon:{path:google.maps.SymbolPath.CIRCLE,scale:8,fillColor:'#2b7cff',fillOpacity:1,strokeColor:'#fff',strokeWeight:3}});
+    GMAP.panTo(ll);if(GMAP.getZoom()<15)GMAP.setZoom(15);b.textContent='Locate me';},()=>{b.textContent='Location off';},{enableHighAccuracy:true,timeout:10000});};
+  GMAP.controls[google.maps.ControlPosition.TOP_RIGHT].push(b);
+  el.addEventListener('click',e=>{const c=e.target.closest('[data-card]');if(!c)return;GIW.close();
+   cat='all';area=null;hl=c.dataset.card;showTab('places');render();const card=document.getElementById(hl);if(card)card.scrollIntoView({behavior:'smooth',block:'center'});});
+  gmapSync();
+ }catch(e){gFallback();}
+};
+{const sc=document.createElement('script');sc.src=`https://maps.googleapis.com/maps/api/js?key=${GKEY}&callback=initGMap&loading=async&v=weekly`;sc.async=true;
+ sc.onerror=gFallback;document.head.appendChild(sc);
+ setTimeout(()=>{if(!GMAP)gFallback();},8000);}
 render();
 
 /* Who are you? (stored on this device only) */
