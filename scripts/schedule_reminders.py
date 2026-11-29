@@ -12,7 +12,7 @@ FILTER = [{"field": "tag", "key": "trip", "relation": "=", "value": "ams26"}]
 
 # Amsterdam local times (CET, UTC+1 in December)
 REMINDERS = [
-    ("2026-12-21 09:00", "Today in Amsterdam", "P.C. Hooftstraat from 11:00, Hermès opens 13:00, De Kas dinner 19:30."),
+    ("2026-12-21 12:30", "Welcome to Amsterdam", "Check in at the Mandarin, P.C. Hooftstraat from 14:30, De Kas dinner 19:30."),
     ("2026-12-21 18:45", "De Kas at 19:30", "About 15 min by taxi. Leave the Mandarin by 19:10."),
     ("2026-12-22 08:30", "Today in Amsterdam", "Kusama 10:00, Stoop & Stoop lunch 12:30, Blauw 18:00, Light Festival after."),
     ("2026-12-22 09:40", "Kusama at 10:00", "Stedelijk, next door. Entry window 10:00–10:15."),

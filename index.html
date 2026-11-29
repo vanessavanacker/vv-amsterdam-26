@@ -182,8 +182,9 @@ const P=[
 
 const PLAN=[
  {d:'Mon 21 · P.C. Hooftstraat, greenhouse dinner',date:'2026-12-21',s:[
-  ['11:00','Celine','Celine, Prada Donna and Chanel, a block from the hotel',90],
-  ['13:00','Hermès Amsterdam','Opens 13:00 on Mondays',60],
+  ['13:15','Mandarin Oriental Conservatorium','Check in after DL46 lands at 12:00',75],
+  ['14:30','Hermès Amsterdam','Open until 18:00, a 3-minute walk from the hotel',60],
+  ['15:30','Celine','Then Prada Donna and Chanel on the same block; shops close around 18:00',120],
   ['19:30','De Kas','Booked. About 15 min by taxi, so leave the hotel by 19:10',150],
   ['22:30','Mandarin Oriental Conservatorium','Nightcap back at the hotel',60]]},
  {d:'Tue 22 · Kusama, Dam Square, rijsttafel, lights',date:'2026-12-22',s:[
@@ -198,7 +199,7 @@ const PLAN=[
   ['18:30','The Pantry','Dutch classics near Leidseplein',90],
   ['21:30','Door 74','Text in the afternoon to book',120]]}];
 const ARRIVALS=[
- {who:'VV & Lydia',flt:'DL46',from:'New York JFK',land:'05:55',note:'Overnight from JFK; lands Mon morning. Time is Delta’s winter schedule',track:'https://www.flightradar24.com/data/flights/dl46'}];
+ {who:'VV & Lydia',flt:'DL46',from:'New York JFK',land:'12:00',note:'From the booking',track:'https://www.flightradar24.com/data/flights/dl46'}];
 /* Amsterdam is UTC+1 in December */
 const EVENTS=PLAN.flatMap(day=>day.s.map(([t,n,why,dur])=>{const st=new Date(day.date+'T'+t+':00+01:00');
  return {n,lbl:({'Celine':'Shopping on P.C. Hooftstraat','Stedelijk Museum':'Kusama at the Stedelijk','Prada at De Bijenkorf':'Shopping at De Bijenkorf','Mandarin Oriental Conservatorium':'Mandarin Oriental','Light Festival':'Amsterdam Light Festival'})[n]||n,why,st,en:new Date(st.getTime()+dur*60000),booked:/^Booked/.test(why),day:day.d.split(' · ')[0]};}));
