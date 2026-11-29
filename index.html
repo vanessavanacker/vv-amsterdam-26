@@ -129,7 +129,7 @@ footer{color:var(--mute);font-size:13px;border-top:1px solid var(--line)}
   </section>
 
   <section id="plan" hidden>
-    <div class="arr"><h3>Mon 21 arrivals</h3><div id="arrivals"></div><p class="status">Schiphol to the Mandarin is about 25–35 min by taxi. Send VV your flight to be added.</p></div>
+    <div class="arr"><h3>Mon 21 arrivals</h3><div id="arrivals"></div><p class="status">Schiphol to the Mandarin is about 25–35 min by taxi once you’re out. Send VV your flight to be added.</p></div>
     <div class="cal"><a class="go" id="cal-book" href="bookings.ics">Add bookings to calendar</a><a id="cal-plan" href="plan.ics">Add full plan</a></div>
     <p class="status">A suggested order that keeps each day in one part of town, starting from the Mandarin. Tap a name to see its card. Booked items are fixed; the rest are suggestions.</p>
     <div id="days"></div>
@@ -182,9 +182,9 @@ const P=[
 
 const PLAN=[
  {d:'Mon 21 · P.C. Hooftstraat, greenhouse dinner',date:'2026-12-21',s:[
-  ['13:15','Mandarin Oriental Conservatorium','Check in after DL46 lands at 12:00',75],
-  ['14:30','Hermès Amsterdam','Open until 18:00, a 3-minute walk from the hotel',60],
-  ['15:30','Celine','Then Prada Donna and Chanel on the same block; shops close around 18:00',120],
+  ['14:45','Mandarin Oriental Conservatorium','Check in. DL46 lands 12:00; passport control can take 1–2 hours',45],
+  ['15:30','Hermès Amsterdam','Open until 18:00, a 3-minute walk from the hotel',60],
+  ['16:30','Celine','Then Prada Donna and Chanel on the same block; shops close around 18:00',90],
   ['19:30','De Kas','Booked. About 15 min by taxi, so leave the hotel by 19:10',150],
   ['22:30','Mandarin Oriental Conservatorium','Nightcap back at the hotel',60]]},
  {d:'Tue 22 · Kusama, Dam Square, rijsttafel, lights',date:'2026-12-22',s:[
@@ -199,7 +199,7 @@ const PLAN=[
   ['18:30','The Pantry','Dutch classics near Leidseplein',90],
   ['21:30','Door 74','Text in the afternoon to book',120]]}];
 const ARRIVALS=[
- {who:'VV & Lydia',flt:'DL46',from:'New York JFK',land:'12:00',note:'From the booking',track:'https://www.flightradar24.com/data/flights/dl46'}];
+ {who:'VV & Lydia',flt:'DL46',from:'New York JFK',land:'12:00',note:'Allow 1–2 hours for non-EU passport control (new EES fingerprint registration) plus bags',hotel:'14:30–15:00',track:'https://www.flightradar24.com/data/flights/dl46'}];
 /* Amsterdam is UTC+1 in December */
 const EVENTS=PLAN.flatMap(day=>day.s.map(([t,n,why,dur])=>{const st=new Date(day.date+'T'+t+':00+01:00');
  return {n,lbl:({'Celine':'Shopping on P.C. Hooftstraat','Stedelijk Museum':'Kusama at the Stedelijk','Prada at De Bijenkorf':'Shopping at De Bijenkorf','Mandarin Oriental Conservatorium':'Mandarin Oriental','Light Festival':'Amsterdam Light Festival'})[n]||n,why,st,en:new Date(st.getTime()+dur*60000),booked:/^Booked/.test(why),day:day.d.split(' · ')[0]};}));
@@ -244,8 +244,8 @@ const tp=document.getElementById('tab-places'),tl=document.getElementById('tab-p
 function showTab(t){const pl=t==='places';tp.setAttribute('aria-selected',pl);tl.setAttribute('aria-selected',!pl);
  document.getElementById('places').hidden=!pl;document.getElementById('plan').hidden=pl;}
 tp.onclick=()=>showTab('places');tl.onclick=()=>showTab('plan');
-document.getElementById('arrivals').innerHTML=ARRIVALS.map(a=>{const[h,m]=a.land.split(':').map(Number),hotel=new Date(Date.UTC(2026,11,21,h-1,m+75));
- return `<div class="arow"><div class="t">${esc(a.land)}</div><div><strong>${esc(a.who)}</strong> · ${esc(a.flt)} from ${esc(a.from)}<small>${esc(a.note)}. At the hotel around ${fmt(hotel)}.</small></div><a href="${esc(a.track)}">Flight status</a></div>`;}).join('');
+document.getElementById('arrivals').innerHTML=ARRIVALS.map(a=>{
+ return `<div class="arow"><div class="t">${esc(a.land)}</div><div><strong>${esc(a.who)}</strong> · ${esc(a.flt)} from ${esc(a.from)}<small>${esc(a.note)}. At the hotel around ${esc(a.hotel)}.</small></div><a href="${esc(a.track)}">Flight status</a></div>`;}).join('');
 document.getElementById('days').innerHTML=PLAN.map(day=>`<div class="day"><h3>${esc(day.d)}</h3>${day.s.map(([t,n,why])=>{
  const p=P.find(x=>x.n===n);
  const ev=EVENTS.find(e=>e.n===n&&e.day===day.d.split(' · ')[0]&&fmt(e.st)===t);const cls=ev?(ev.en<new Date()?' past':(ev.st<=new Date()?' cur':'')):'';
