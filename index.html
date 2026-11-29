@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Amsterdam 26</title>
+<meta name="theme-color" content="#1d3fbf">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="AMS 26">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: warm, festive, efficient — a pocket guide for friends
+   IDEA: a Delftware-blue pocket city map you'd fold into a coat
+   PICTURE: hand-drawn canal-ring map with area pins you tap to filter
+   COLOUR and TYPE: Delft cobalt field, white, tulip red accent; Instrument Serif + Inter
+   LAYOUT: map band on top, chips, then day tabs / place cards in one column */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0b1330);--ink:light-dark(#141a2e,#eef1fb);--mute:light-dark(#5b6378,#a7afc6);
+--line:light-dark(#e3e7f0,#24305a);--card:light-dark(#f6f8fc,#121c42);
+--delft:#1d3fbf;--delft2:light-dark(#e8edfc,#18265e);--red:#e0383e;
+--water:light-dark(#9fb6f2,#2a47a8);--land:light-dark(#2448c9,#14235e);--park:light-dark(#3a64d9,#1c3378)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+a{color:inherit}html{scroll-padding-top:80px}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:1100px;margin:0 auto}
+header{background:var(--delft);color:#fff;padding-top:max(clamp(24px,4vw,56px),calc(env(safe-area-inset-top) + 12px))}
+.now{margin-top:18px;background:#fff;color:#141a2e;border-radius:14px;padding:14px 16px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 14px;align-items:start}
+.now .k{font:600 12px Inter,sans-serif;color:#5b6378}.now .v{font:400 26px/1.15 'Instrument Serif',Georgia,serif}
+.now .w{text-align:right;font-size:14px;color:#5b6378;white-space:nowrap}.now .w b{display:block;font:600 22px Inter,sans-serif;color:#141a2e}
+.now .nx{grid-column:1/-1;font-size:14px;color:#5b6378;border-top:1px solid #e3e7f0;padding-top:8px;margin-top:4px}
+.wx{display:flex;gap:8px;overflow-x:auto;margin-top:10px;padding-bottom:2px}.wx div{flex:none;background:rgba(255,255,255,.12);border-radius:10px;padding:6px 10px;font-size:13px;color:#e6ebfd;white-space:nowrap}.wx b{display:block;color:#fff;font-size:15px}
+.install{margin-top:10px;font-size:14px;color:#d6defb}.install b{color:#fff}
+.cal{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 20px}.cal a{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border-radius:10px;border:1px solid var(--line);text-decoration:none;font-weight:600;font-size:15px;background:var(--card)}.cal a.go{background:var(--delft);color:#fff;border-color:var(--delft)}
+.what.past{opacity:.55}.t.cur,.what.cur strong,.what.cur button{color:var(--red)}
+h1{font:400 clamp(38px,6vw,56px)/1.05 "Instrument Serif",Georgia,serif;margin:0;text-wrap:balance}
+.sub{margin:8px 0 0;color:#d6defb;font-size:16px}
+.sub a{color:#fff}
+.fig{position:relative;height:clamp(300px,52vw,500px);margin-top:20px;border-radius:14px;overflow:hidden;background:var(--land)}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.pin{cursor:pointer}.pin:focus{outline:none}.pin:focus circle.c{stroke:#ffd84d;stroke-width:4}
+.pin text{font:600 13px Inter,sans-serif}
+.legend{margin:10px 0 0;font-size:13px;color:#d6defb}
+.bar{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+.bar .in{display:flex;gap:8px;overflow-x:auto;padding:10px max(5vw,16px);max-width:1100px;margin:0 auto}
+.chip{flex:none;font:500 15px Inter,sans-serif;min-height:44px;padding:0 16px;border-radius:22px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.chip:focus-visible,.tab:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin-bottom:18px}
+.tab{font:600 16px Inter,sans-serif;min-height:44px;padding:0 14px;border:0;background:none;color:var(--mute);cursor:pointer;border-bottom:3px solid transparent}
+.tab[aria-selected=true]{color:var(--ink);border-color:var(--red)}
+.alerts{background:var(--delft2);border-radius:12px;padding:14px 18px;margin-bottom:22px}
+.alerts h2{font:600 17px Inter,sans-serif;margin:0 0 6px}
+.alerts ul{margin:0;padding-left:18px}.alerts li{margin:4px 0}
+.status{font-size:15px;color:var(--mute);margin:0 0 12px}
+.status button{font:inherit;color:var(--red);background:none;border:0;cursor:pointer;text-decoration:underline;padding:0}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px;display:flex;flex-direction:column;gap:10px}
+.card.hl{border-color:var(--red);box-shadow:0 0 0 2px var(--red)}
+.top{display:flex;justify-content:space-between;gap:10px;align-items:baseline}
+.card h3{font:400 26px/1.1 "Instrument Serif",Georgia,serif;margin:0}
+.meta{font-size:13px;color:var(--mute);white-space:nowrap}
+.bk{display:inline-block;vertical-align:5px;font:600 12px Inter,sans-serif;color:#fff;background:var(--red);border-radius:6px;padding:2px 7px;margin-left:4px}
+.bkl{font-weight:600;font-size:15px;color:var(--red)}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;vertical-align:1px}
+.card p{margin:0;font-size:15px}
+.hrs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;font-size:13px}
+.hrs div{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:6px 8px}
+.hrs b{display:block;font-weight:600;font-size:12px;color:var(--mute)}
+.hrs span{white-space:nowrap}
+.hrs .x{color:var(--red);font-weight:600}
+.act{display:flex;flex-wrap:wrap;gap:8px;font-size:14px;margin-top:auto}
+.act a{display:inline-flex;align-items:center;min-height:40px;padding:0 12px;border-radius:8px;border:1px solid var(--line);text-decoration:none;background:var(--bg)}
+.act a.go{background:var(--delft);color:#fff;border-color:var(--delft)}
+.day{display:grid;grid-template-columns:5.5em minmax(0,1fr);gap:4px 16px;margin-bottom:26px}
+.day h3{grid-column:1/-1;font:400 30px/1.1 "Instrument Serif",Georgia,serif;margin:0 0 6px}
+.t{font-weight:600;font-size:15px;white-space:nowrap;padding-top:2px}
+.what{padding-bottom:10px;border-bottom:1px solid var(--line)}
+.what button{font:600 16px Inter,sans-serif;color:var(--ink);background:none;border:0;padding:0;cursor:pointer;text-align:left;text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:3px}
+.what small{display:block;color:var(--mute);font-size:14px}
+footer{color:var(--mute);font-size:13px;border-top:1px solid var(--line)}
+[hidden]{display:none!important}
+@media(max-width:600px){.card h3{font-size:24px}.day{grid-template-columns:4.6em minmax(0,1fr);gap:4px 10px}}
+@media(prefers-reduced-motion:no-preference){.card{transition:box-shadow .25s,border-color .25s}}
+</style>
+</head>
+<body>
+<header class="band">
+  <div class="wrap">
+    <h1>Amsterdam, Dec 21–23</h1>
+    <p class="sub">Christmas trip guide: 14 spots from the shared <a href="https://maps.app.goo.gl/3Fiu3vtJ3uUZCUfa8">“Amsterdam 26” Maps list</a>, with hours for Mon, Tue and Wed. Home base: Mandarin Oriental Conservatorium.</p>
+    <div class="now" id="now" aria-live="polite"></div>
+    <div class="wx" id="wx"></div>
+    <p class="install" id="install" hidden>Add to your Home Screen: tap <b>Share</b>, then <b>Add to Home Screen</b>. After that it works offline.</p>
+    <div class="fig" id="fig"><svg id="map" role="img" aria-label="Map of central Amsterdam with area pins"></svg></div>
+    <p class="legend">Tap an area to show only its places. Numbers show how many places are in each area.</p>
+  </div>
+</header>
+
+<nav class="bar" aria-label="Filter by category"><div class="in" id="chips"></div></nav>
+
+<main class="band"><div class="wrap">
+  <div class="tabs" role="tablist">
+    <button class="tab" role="tab" id="tab-places" aria-selected="true">Places</button>
+    <button class="tab" role="tab" id="tab-plan" aria-selected="false">3-day plan</button>
+  </div>
+
+  <section id="places">
+    <div class="alerts">
+      <h2>Before you go</h2>
+      <ul>
+        <li><b>Stoop &amp; Stoop</b> is reported closed on Wednesdays, so plan it for Mon 21 or Tue 22.</li>
+        <li><b>Booked:</b> De Kas, Mon 21 at 19:30. Kusama at the Stedelijk, Tue 22, entry 10:00–10:15. Blauw, Tue 22 at 18:00 for 5 (table until 20:00).</li>
+        <li><b>Door 74</b> takes bookings by text on the day. <b>Bar Oldenhof</b> is walk-in only.</li>
+        <li><b>Amsterdam Light Festival</b>: the canal artworks are lit 16:30–23:00 every night until Jan 17. Walking the route is free; canal cruises need tickets.</li>
+      </ul>
+    </div>
+    <p class="status" id="status"></p>
+    <div class="grid" id="grid"></div>
+  </section>
+
+  <section id="plan" hidden>
+    <div class="cal"><a class="go" id="cal-book" href="bookings.ics">Add bookings to calendar</a><a id="cal-plan" href="plan.ics">Add full plan</a></div>
+    <p class="status">A suggested order that keeps each day in one part of town, starting from the Mandarin. Tap a name to see its card. Booked items are fixed; the rest are suggestions.</p>
+    <div id="days"></div>
+  </section>
+</div></main>
+
+<footer class="band" style="padding-bottom:max(28px,env(safe-area-inset-bottom))"><div class="wrap">Hours checked Nov 29, 2026 against venue and official listings. Holiday hours can change, so call ahead for anything that's a must. “≈” means the store doesn't publish its hours and the time shown is typical for the street.</div></footer>
+
+<script>
+{
+const CAT={eat:{n:'Eat',c:'#e0383e'},drink:{n:'Drink',c:'#9a52c9'},see:{n:'See',c:'#0f8ca0'},shop:{n:'Shop',c:'#d39410'},stay:{n:'Hotel',c:'#4f74ff'}};
+const AREAS={
+ mq:{n:'Museum Quarter',dx:-14,dy:20,a:'end'},
+ lp:{n:'Leidseplein',dx:-12,dy:-14,a:'end'},
+ dam:{n:'Dam Square',dx:14,dy:-10,a:'start'},
+ jor:{n:'Jordaan',dx:-14,dy:-6,a:'end'},
+ rem:{n:'Rembrandtplein',dx:14,dy:16,a:'start'},
+ oz:{n:'Oud-Zuid',dx:0,dy:30,a:'middle'},
+ oost:{n:'Oost',dx:0,dy:-20,a:'middle'}};
+const P=[
+ {n:'Stoop & Stoop eetcafé',cat:'eat',ar:'lp',ad:'Lange Leidsedwarsstraat 82',la:52.3642781,lo:4.883984,h:['12:00–22:00','12:00–22:00','Closed'],ph:'+31 20 620 0982',
+  d:'Classic Dutch eetcafé off Leidseplein: stews, satay and spare ribs, generous plates at fair prices. Book dinner by phone.'},
+ {n:'The Pantry',cat:'eat',ar:'lp',ad:'Leidsekruisstraat 21',la:52.3634845,lo:4.8849427,h:['11:00–22:30','11:00–22:30','11:00–22:30'],ph:'+31 20 620 0922',
+  d:'Family-run Dutch comfort food (stamppot, oven dishes) in a living room of lampshades and Delftware. Always full, so reserve.'},
+ {n:'De Kas',cat:'eat',ar:'oost',ad:'Kamerlingh Onneslaan 3',la:52.3521561,lo:4.9305109,h:['Lunch 12 · Dinner 18','Lunch 12 · Dinner 18','Lunch 12 · Dinner 18'],ph:'+31 20 462 4562',res:1,bk:'Mon Dec 21, 19:30',
+  d:'Michelin-starred set menu (also a Green Star) in a 1926 greenhouse in Park Frankendael, cooked from what they grow. About 15 min by taxi from the hotel.'},
+ {n:'Stedelijk Museum',cat:'see',ar:'mq',ad:'Museumplein 10',la:52.3580111,lo:4.8797554,h:['10:00–18:00','10:00–18:00','10:00–18:00'],res:1,bk:'Tue Dec 22 · Kusama, entry 10:00–10:15',
+  d:'Modern and contemporary art and design, next door to the hotel. Online tickets only, €22.50 for adults, last entry 17:45.'},
+ {n:'Bar Oldenhof',cat:'drink',ar:'jor',ad:'Elandsgracht 84-H',la:52.3696574,lo:4.8803238,h:['18:00–01:00','18:00–01:00','18:00–01:00'],ph:'+31 20 751 3273',
+  d:'Tiny 1920s-style cocktail bar with a movie-themed menu that changes each season. No reservations: if it’s full, leave your number and they’ll call.'},
+ {n:'Restaurant Blauw',cat:'eat',ar:'oz',ad:'Amstelveenseweg 158-160',la:52.3534455,lo:4.85567,h:['17:00–22:00','17:00–22:00','17:00–22:00'],ph:'+31 20 675 5000',res:1,bk:'Tue Dec 22, 18:00 · 5 people · table until 20:00',
+  d:'The benchmark Indonesian rijsttafel in Amsterdam: a dozen-plus small dishes to share, ideal for a group. About 10 min by taxi from the hotel.'},
+ {n:'Door 74',cat:'drink',ar:'rem',ad:'Reguliersdwarsstraat 74',la:52.3659406,lo:4.8935964,h:['From ~20:00','From ~20:00','From ~20:00'],ph:'+31 6 3404 5122',
+  d:'Amsterdam’s original speakeasy, behind an unmarked black door; ring the bell. Text to reserve on the day you want to go.'},
+ {n:'Hermès at De Bijenkorf',cat:'shop',ar:'dam',ad:'Dam 1',la:52.3732632,lo:4.893864,h:['11:00–21:00','10:00–21:00','10:00–21:00'],
+  d:'Smaller shop-in-shop inside De Bijenkorf, the department store on Dam Square. For the full range, go to the main Hermès store on P.C. Hooftstraat.'},
+ {n:'Hermès Amsterdam',cat:'shop',ar:'mq',ad:'P.C. Hooftstraat 94',la:52.3602001,lo:4.8799094,h:['13:00–18:00','10:30–18:00','10:30–18:00'],
+  d:'The full Hermès boutique, a 3-minute walk from the hotel. Opens late on Mondays and is closed Sundays.'},
+ {n:'Prada at De Bijenkorf',cat:'shop',ar:'dam',ad:'Dam 1 (1st floor)',la:52.3737531,lo:4.8952706,h:['11:00–21:00','10:00–21:00','10:00–21:00'],
+  d:'Women’s Prada on the first floor of De Bijenkorf. Combine with Hermès in the same building.'},
+ {n:'Celine',cat:'shop',ar:'mq',ad:'P.C. Hooftstraat 71',la:52.3601882,lo:4.8807402,h:['≈10:00–18:00','≈10:00–18:00','≈10:00–18:00'],
+  d:'On P.C. Hooftstraat, the luxury strip a block from the hotel. Prada and Chanel are a few doors away.'},
+ {n:'Prada Donna',cat:'shop',ar:'mq',ad:'P.C. Hooftstraat 63H',la:52.3603147,lo:4.8813446,h:['10:00–18:30','10:00–18:30','10:00–18:30'],
+  d:'Prada’s women’s boutique on P.C. Hooftstraat. Appointments can be booked online.'},
+ {n:'Chanel',cat:'shop',ar:'mq',ad:'P.C. Hooftstraat 68',la:52.3604548,lo:4.8810987,h:['≈10:00–18:00','≈10:00–18:00','≈10:00–18:00'],
+  d:'Chanel’s boutique on P.C. Hooftstraat, across from Celine and Prada.'},
+ {n:'Mandarin Oriental Conservatorium',cat:'stay',ar:'mq',ad:'Paulus Potterstraat 50',la:52.3585857,lo:4.8795085,h:['Hotel','Hotel','Hotel'],
+  d:'Where we’re all staying. A five-star hotel in a former music conservatory, next to the Stedelijk and P.C. Hooftstraat, with a bar for a nightcap.'}
+].map((p,i)=>({...p,id:'p'+i}));
+
+const PLAN=[
+ {d:'Mon 21 · P.C. Hooftstraat, greenhouse dinner',date:'2026-12-21',s:[
+  ['11:00','Celine','Celine, Prada Donna and Chanel, a block from the hotel',90],
+  ['13:00','Hermès Amsterdam','Opens 13:00 on Mondays',60],
+  ['19:30','De Kas','Booked. About 15 min by taxi, so leave the hotel by 19:10',150],
+  ['22:30','Mandarin Oriental Conservatorium','Nightcap back at the hotel',60]]},
+ {d:'Tue 22 · Kusama, Dam Square, rijsttafel, lights',date:'2026-12-22',s:[
+  ['10:00','Stedelijk Museum','Booked: Kusama, entry 10:00–10:15. Next door to the hotel',120],
+  ['12:30','Stoop & Stoop eetcafé','Lunch; closed Wednesdays. Book by phone',90],
+  ['14:30','Prada at De Bijenkorf','Prada and the smaller Hermès shop, both inside De Bijenkorf',120],
+  ['18:00','Restaurant Blauw','Booked for 5. Table must be returned by 20:00',120],
+  ['20:30','Light Festival','Walk or take a canal cruise to see the lights',90],
+  ['22:30','Bar Oldenhof','Walk-in; leave your number if it’s full',90]]},
+ {d:'Wed 23 · Slow day, Dutch dinner, speakeasy',date:'2026-12-23',s:[
+  ['11:00','Mandarin Oriental Conservatorium','Free morning; any shopping still left',120],
+  ['18:30','The Pantry','Dutch classics near Leidseplein',90],
+  ['21:30','Door 74','Text in the afternoon to book',120]]}];
+/* Amsterdam is UTC+1 in December */
+const EVENTS=PLAN.flatMap(day=>day.s.map(([t,n,why,dur])=>{const st=new Date(day.date+'T'+t+':00+01:00');
+ return {n,lbl:({'Celine':'Shopping on P.C. Hooftstraat','Stedelijk Museum':'Kusama at the Stedelijk','Prada at De Bijenkorf':'Shopping at De Bijenkorf','Mandarin Oriental Conservatorium':'Mandarin Oriental','Light Festival':'Amsterdam Light Festival'})[n]||n,why,st,en:new Date(st.getTime()+dur*60000),booked:/^Booked/.test(why),day:day.d.split(' · ')[0]};}));
+
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const TZ='Europe/Amsterdam';
+const fmt=d=>d.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit',timeZone:TZ});
+const fday=d=>d.toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric',timeZone:TZ});
+const gmap=p=>'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(p.n+', '+p.ad+', Amsterdam');
+let cat='all',area=null,hl=null;
+
+/* chips */
+const chips=document.getElementById('chips');
+chips.innerHTML=[['all','All '+P.length]].concat(Object.entries(CAT).map(([k,v])=>[k,v.n+' '+P.filter(p=>p.cat===k).length]))
+ .map(([k,l])=>`<button class="chip" data-c="${k}" aria-pressed="${k==='all'}">${esc(l)}</button>`).join('');
+chips.addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;cat=b.dataset.c;area=null;showTab('places');render();});
+
+function card(p){
+ const c=CAT[p.cat];
+ const hrs=['Mon 21','Tue 22','Wed 23'].map((d,i)=>`<div><b>${d}</b><span class="${p.h[i]==='Closed'?'x':''}">${esc(p.h[i])}</span></div>`).join('');
+ const ph=p.ph?`<a href="tel:${esc(p.ph.replace(/\s/g,''))}">${esc(p.ph)}</a>`:'';
+ return `<article class="card${hl===p.id?' hl':''}" id="${p.id}">
+  <div class="top"><h3>${esc(p.n)}${p.res?' <span class="bk">Booked</span>':''}${p.cat==='stay'?' <span class="bk">Our hotel</span>':''}</h3><span class="meta"><span class="dot" style="background:${c.c}"></span>${c.n}</span></div>
+  <p class="meta" style="white-space:normal">${esc(AREAS[p.ar].n)} · ${esc(p.ad)}</p>
+  ${p.bk?`<p class="bkl">${esc(p.bk)}</p>`:''}
+  <p>${esc(p.d)}</p>
+  ${p.cat==='stay'?'':`<div class="hrs">${hrs}</div>`}
+  <div class="act"><a class="go" href="${gmap(p)}">Directions</a>${ph}</div></article>`;
+}
+function render(){
+ for(const b of chips.children)b.setAttribute('aria-pressed',b.dataset.c===cat&&!area);
+ const list=P.filter(p=>(cat==='all'||p.cat===cat)&&(!area||p.ar===area)).sort((a,b)=>(b.cat==='stay')-(a.cat==='stay'));
+ document.getElementById('grid').innerHTML=list.map(card).join('');
+ const st=document.getElementById('status');
+ st.innerHTML=area?`Showing ${list.length} in ${esc(AREAS[area].n)} · <button id="clr">Show all</button>`:'';
+ const clr=document.getElementById('clr');if(clr)clr.onclick=()=>{area=null;render();};
+ drawMap();
+}
+
+/* tabs */
+const tp=document.getElementById('tab-places'),tl=document.getElementById('tab-plan');
+function showTab(t){const pl=t==='places';tp.setAttribute('aria-selected',pl);tl.setAttribute('aria-selected',!pl);
+ document.getElementById('places').hidden=!pl;document.getElementById('plan').hidden=pl;}
+tp.onclick=()=>showTab('places');tl.onclick=()=>showTab('plan');
+document.getElementById('days').innerHTML=PLAN.map(day=>`<div class="day"><h3>${esc(day.d)}</h3>${day.s.map(([t,n,why])=>{
+ const p=P.find(x=>x.n===n);
+ const ev=EVENTS.find(e=>e.n===n&&e.day===day.d.split(' · ')[0]&&fmt(e.st)===t);const cls=ev?(ev.en<new Date()?' past':(ev.st<=new Date()?' cur':'')):'';
+ return `<div class="t${cls}">${t}</div><div class="what${cls}">${p?`<button data-go="${p.id}">${esc(n)}</button>`:`<strong>${esc(n)}</strong>`}<small>${esc(why)}</small></div>`;}).join('')}</div>`).join('');
+document.getElementById('days').addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(!b)return;
+ cat='all';area=null;hl=b.dataset.go;showTab('places');render();
+ const el=document.getElementById(hl);if(el)el.scrollIntoView({behavior:'smooth',block:'center'});});
+
+/* map */
+const svg=document.getElementById('map'),fig=document.getElementById('fig');
+const B={w:4.848,e:4.937,s:52.3485,n:52.3815},K=Math.cos(52.365*Math.PI/180);
+function drawMap(){
+ const W=fig.clientWidth,H=fig.clientHeight;if(!W||!H)return;
+ const kmW=(B.e-B.w)*111.32*K,kmH=(B.n-B.s)*111.32,sc=Math.min(W/kmW,H/kmH)*0.94;
+ const ox=W/2-kmW*sc/2,oy=H/2-kmH*sc/2;
+ const X=lo=>ox+(lo-B.w)*111.32*K*sc,Y=la=>oy+(B.n-la)*111.32*sc;
+ const km=(la,lo,dx,dy)=>[X(lo)+dx*sc,Y(la)-dy*sc];
+ const pts=a=>a.map(q=>q.map(v=>v.toFixed(1)).join(',')).join(' ');
+ const C=[52.3745,4.8945],top=(52.3795-C[0])*111.32;
+ const ring=r=>{const a=[km(C[0],C[1],-r*1.15,top)];for(let t=Math.PI;t<=Math.PI*2+0.001;t+=0.05)a.push(km(C[0],C[1],Math.cos(t)*r*1.15,Math.sin(t)*r*0.95));a.push(km(C[0],C[1],r*1.15,top));return pts(a);};
+ let g=`<rect width="${W}" height="${H}" fill="var(--land)"/>`;
+ g+=`<rect x="0" y="0" width="${W}" height="${Math.max(0,Y(52.3795))}" fill="var(--water)" opacity=".55"/>`;
+ g+=`<text x="${W-12}" y="${Math.max(18,Y(52.3795)-8)}" text-anchor="end" fill="#fff" opacity=".8" font-size="12" font-family="Inter">IJ</text>`;
+ [0.45,0.68,0.9,1.12,1.42].forEach((r,i)=>g+=`<polyline points="${ring(r)}" fill="none" stroke="var(--water)" stroke-width="${i===4?Math.max(4,sc*0.05):Math.max(2,sc*0.025)}" stroke-linecap="round" opacity=".9"/>`);
+ g+=`<polyline points="${pts([[X(4.8932),Y(52.3671)],[X(4.9008),Y(52.3668)],[X(4.9025),Y(52.3634)],[X(4.9047),Y(52.357)],[X(4.909),Y(52.3485)]])}" fill="none" stroke="var(--water)" stroke-width="${Math.max(6,sc*0.09)}" stroke-linecap="round" stroke-linejoin="round"/>`;
+ g+=`<polyline points="${pts([[X(4.8785),Y(52.3612)],[X(4.8705),Y(52.3592)],[X(4.8590),Y(52.3566)]])}" fill="none" stroke="var(--park)" stroke-width="${Math.max(10,sc*0.28)}" stroke-linecap="round"/>`;
+ g+=`<ellipse cx="${X(4.9292)}" cy="${Y(52.3505)}" rx="${sc*0.42}" ry="${sc*0.28}" fill="var(--park)"/>`;
+ g+=`<ellipse cx="${X(4.8818)}" cy="${Y(52.3575)}" rx="${sc*0.2}" ry="${sc*0.1}" fill="var(--park)" opacity=".7"/>`;
+ const lab=(t,lo,la)=>`<text x="${X(lo)}" y="${Y(la)}" text-anchor="middle" fill="#fff" opacity=".55" font-size="12" font-style="italic" font-family="Inter">${t}</text>`;
+ if(W>500)g+=lab('Vondelpark',4.866,52.3555)+lab('Amstel',4.912,52.358)+lab('Centrum',4.9,52.3765)+lab('Park Frankendael',4.9292,52.3475);
+ const seen={};
+ for(const k in AREAS){const ps=P.filter(p=>p.ar===k&&(cat==='all'||p.cat===cat));if(!ps.length)continue;
+  const la=ps.reduce((s,p)=>s+p.la,0)/ps.length,lo=ps.reduce((s,p)=>s+p.lo,0)/ps.length,A=AREAS[k],x=X(lo),y=Y(la),on=area===k,r=on?15:13;
+  seen[k]=1;
+  g+=`<g class="pin" tabindex="0" role="button" data-a="${k}" aria-label="${esc(A.n)}, ${ps.length} places">
+   <circle cx="${x}" cy="${y}" r="22" fill="transparent"/>
+   <circle class="c" cx="${x}" cy="${y+2}" r="${r}" fill="#000" opacity=".25"/>
+   <circle class="c" cx="${x}" cy="${y}" r="${r}" fill="${on?'#ffd84d':'var(--red)'}" stroke="#fff" stroke-width="2.5"/>
+   <text x="${x}" y="${y+4.5}" text-anchor="middle" fill="${on?'#141a2e':'#fff'}">${ps.length}</text>
+   <text x="${x+A.dx}" y="${y+A.dy}" text-anchor="${A.a}" fill="#fff" stroke="var(--land)" stroke-width="4" paint-order="stroke">${esc(A.n)}</text></g>`;}
+ svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.innerHTML=g;
+}
+const pick=k=>{area=area===k?null:k;hl=null;showTab('places');render();document.getElementById('status').scrollIntoView({behavior:'smooth',block:'start'});};
+svg.addEventListener('click',e=>{const g=e.target.closest('.pin');if(g)pick(g.dataset.a);});
+svg.addEventListener('keydown',e=>{const g=e.target.closest('.pin');if(g&&(e.key==='Enter'||e.key===' ')){e.preventDefault();pick(g.dataset.a);}});
+const ro=new ResizeObserver(drawMap);ro.observe(fig);
+render();
+
+/* Now / Next */
+const nowEl=document.getElementById('now');
+function nowCard(){
+ const t=new Date(),cur=EVENTS.find(e=>e.st<=t&&t<e.en),nx=EVENTS.find(e=>e.st>t);
+ const first=EVENTS[0],last=EVENTS[EVENTS.length-1];
+ let k,v,sub='';
+ if(t<first.st){const days=Math.ceil((first.st-t)/864e5);k=days>1?days+' days to go':'Tomorrow';v='Amsterdam, Dec 21–23';
+  sub=`First up: ${esc(first.lbl)} · ${fday(first.st)} ${fmt(first.st)}`;}
+ else if(t>last.en){k='Trip complete';v='Tot ziens, Amsterdam';}
+ else if(cur){k='Now · until '+fmt(cur.en);v=esc(cur.lbl);sub=nx?`Next: ${esc(nx.lbl)} · ${nx.day===cur.day?'':fday(nx.st)+' '}${fmt(nx.st)}${nx.booked?' · booked':''}`:'';}
+ else if(nx){const mins=Math.round((nx.st-t)/6e4);k=mins<120?`Next · in ${mins} min`:`Next · ${fday(nx.st)} ${fmt(nx.st)}`;v=esc(nx.lbl);sub=esc(nx.why);}
+ nowEl.innerHTML=`<div><div class="k">${k}</div><div class="v">${v}</div></div><div class="w" id="wnow"></div>${sub?`<div class="nx">${sub}</div>`:''}`;
+ if(wxNow)document.getElementById('wnow').innerHTML=wxNow;
+}
+setInterval(nowCard,60000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){nowCard();render();}});
+
+/* Weather: Open-Meteo, °F with °C */
+let wxNow='';
+const WMO=c=>c===0?'Clear':c<=2?'Partly cloudy':c===3?'Cloudy':c<=48?'Fog':c<=57?'Drizzle':c<=67?'Rain':c<=77?'Snow':c<=82?'Showers':c<=86?'Snow showers':'Storms';
+const ymd=d=>d.toLocaleDateString('en-CA',{timeZone:TZ});
+async function weather(){
+ const today=new Date(),horizon=new Date(today.getTime()+15*864e5);
+ const s0=ymd(today)>'2026-12-21'?ymd(today):'2026-12-21',s1=ymd(horizon)<'2026-12-23'?ymd(horizon):'2026-12-23';
+ const base='https://api.open-meteo.com/v1/forecast?latitude=52.3586&longitude=4.8795&timezone=Europe%2FAmsterdam&temperature_unit=fahrenheit&current=temperature_2m,weather_code';
+ const url=s0<=s1?base+`&daily=temperature_2m_max,temperature_2m_min,weather_code,precipitation_probability_max&start_date=${s0}&end_date=${s1}`:base;
+ try{
+  const r=await fetch(url);if(!r.ok)throw 0;const j=await r.json();
+  const c=j.current;if(c){const f=Math.round(c.temperature_2m),cc=Math.round((c.temperature_2m-32)*5/9);wxNow=`<b>${f}°F</b>${cc}°C · ${WMO(c.weather_code)}<br>Amsterdam now`;}
+  const el=document.getElementById('wx');
+  if(j.daily)el.innerHTML=j.daily.time.map((d,i)=>{const hi=Math.round(j.daily.temperature_2m_max[i]),lo=Math.round(j.daily.temperature_2m_min[i]);
+   return `<div><b>${new Date(d+'T12:00:00Z').toLocaleDateString('en-US',{weekday:'short',day:'numeric',timeZone:'UTC'})} · ${hi}°/${lo}°F</b>${WMO(j.daily.weather_code[i])} · ${j.daily.precipitation_probability_max[i]??'–'}% rain</div>`;}).join('');
+  else el.innerHTML=`<div>Trip forecast appears from Dec 6</div>`;
+ }catch(e){wxNow='';}
+ nowCard();
+}
+nowCard();weather();
+
+/* Calendar: webcal subscribe keeps phones in sync when the plan changes */
+const isApple=/iPhone|iPad|Macintosh/.test(navigator.userAgent);
+if(isApple&&location.protocol==='https:'){for(const id of ['cal-book','cal-plan']){const a=document.getElementById(id);a.href='webcal://'+location.host+location.pathname.replace(/[^/]*$/,'')+a.getAttribute('href');}}
+
+/* Install hint on iPhone Safari */
+const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
+if(/iPhone|iPad/.test(navigator.userAgent)&&!standalone)document.getElementById('install').hidden=false;
+
+/* Offline */
+if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+</script>
+</body>
+</html>
