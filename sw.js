@@ -1,5 +1,5 @@
 // Amsterdam 26 service worker: app shell cache-first, weather network-first.
-const CACHE = 'ams26-v1';
+const CACHE = 'ams26-v2';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './bookings.ics', './plan.ics',
   './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png'];
 
