@@ -1,7 +1,7 @@
 // Amsterdam 26 service worker: app shell cache-first, weather network-first.
 // OneSignal's worker handles push events; it shares this file and scope.
 importScripts('https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.sw.js');
-const CACHE = 'ams26-v18';
+const CACHE = 'ams26-v19';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './bookings.ics', './plan.ics',
   './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png'];
 
