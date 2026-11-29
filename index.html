@@ -156,6 +156,7 @@ footer{color:var(--mute);font-size:13px;border-top:1px solid var(--line)}
 
   <section id="plan" hidden>
     <div class="arr"><h3>Mon 21 arrivals</h3><div id="arrivals"></div><p class="status">Schiphol to the Mandarin is about 25–35 min by taxi once you’re out. Send VV your flight to be added.</p></div>
+    <div class="arr"><h3>After Amsterdam</h3><div id="onward"></div></div>
     <div class="cal"><a class="go" id="cal-book" href="bookings.ics">Add bookings to calendar</a><a id="cal-plan" href="plan.ics">Add full plan</a></div>
     <p class="status">A suggested order that keeps each day in one part of town, starting from the Mandarin. Tap a name to see its card. Booked items are fixed; the rest are suggestions.</p>
     <div id="days"></div>
@@ -248,6 +249,11 @@ const GROUP=['VV','Lydia','Dipali','Samir','Kara'];
 const ARRIVALS=[
  {names:['VV','Lydia'],who:'VV & Lydia',flt:'DL46',from:'New York JFK',land:'12:00',note:'Allow 1–2 hours for non-EU passport control (new EES fingerprint registration) plus bags',hotel:'14:30–15:00',track:'https://www.flightradar24.com/data/flights/dl46'},
  {names:['Dipali','Samir'],who:'Dipali & Samir',flt:'BA434',from:'London Heathrow',land:'10:45',note:'Leaves Heathrow T5 at 08:20 (booking). The UK is outside Schengen, so passport control and EES registration apply',hotel:'12:30–13:00',track:'https://www.flightradar24.com/data/flights/ba434'}].sort((a,b)=>a.land.localeCompare(b.land));
+const ONWARD=[
+ {names:['VV','Lydia'],who:'VV & Lydia',items:[
+  {at:'2026-12-24T09:00',dur:240,lbl:'Train to Roeselare',d:'Thu 24',txt:'Morning Eurocity Direct from Amsterdam Zuid, change at Brussels-Midi. Not booked yet'},
+  {at:'2026-12-27T09:00',dur:270,lbl:'Train Roeselare → Schiphol',d:'Sun 27',txt:'Sunday timetable in Belgium, so leave by about 09:00. Change at Brussels-Midi to the Eurostar or Eurocity Direct to Schiphol Airport; aim to arrive by 13:30'},
+  {at:'2026-12-27T17:15',dur:60,lbl:'DL9358 / KL643 to New York JFK',d:'Sun 27',txt:'Operated by KLM, so check in with KLM. Departure time about 17:15; confirm on the booking',track:'https://www.flightradar24.com/data/flights/kl643'}]}];
 /* Amsterdam is UTC+1 in December */
 const EVENTS=PLAN.flatMap(day=>day.s.map(([t,n,why,dur])=>{const st=new Date(day.date+'T'+t+':00+01:00');
  return {n,lbl:({'Celine':'Shopping on P.C. Hooftstraat','Stedelijk Museum':'Kusama at the Stedelijk','Prada at De Bijenkorf':'Shopping at De Bijenkorf','Mandarin Oriental Conservatorium':'Mandarin Oriental','Light Festival':'Amsterdam Light Festival'})[n]||n,why,st,en:new Date(st.getTime()+dur*60000),booked:/^Booked/.test(why),day:day.d.split(' · ')[0]};}));
@@ -295,6 +301,7 @@ const noFlight=GROUP.filter(n=>!ARRIVALS.some(a=>a.names.includes(n)));
 document.getElementById('arrivals').innerHTML=ARRIVALS.map(a=>{
  return `<div class="arow"><div class="t">${esc(a.land)}</div><div><strong>${esc(a.who)}</strong> · ${esc(a.flt)} from ${esc(a.from)}<small>${esc(a.note)}. At the hotel around ${esc(a.hotel)}.</small></div><a href="${esc(a.track)}">Flight status</a></div>`;}).join('')
  +(noFlight.length?`<div class="arow"><div class="t">–</div><div><strong>${esc(noFlight.join(', '))}</strong><small>Flight not added yet</small></div><span></span></div>`:'');
+document.getElementById('onward').innerHTML=ONWARD.map(o=>o.items.map(it=>`<div class="arow"><div class="t">${esc(it.d)}<br>${esc(it.at.slice(11))}</div><div><strong>${esc(o.who)}</strong> · ${esc(it.lbl)}<small>${esc(it.txt)}.</small></div>${it.track?`<a href="${esc(it.track)}">Flight status</a>`:'<span></span>'}</div>`).join('')).join('');
 document.getElementById('days').innerHTML=PLAN.map(day=>`<div class="day"><h3>${esc(day.d)}</h3>${day.s.map(([t,n,why])=>{
  const p=P.find(x=>x.n===n);
  const ev=EVENTS.find(e=>e.n===n&&e.day===day.d.split(' · ')[0]&&fmt(e.st)===t);const cls=ev?(ev.en<new Date()?' past':(ev.st<=new Date()?' cur':'')):'';
@@ -488,9 +495,11 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)ideasLoad(
 /* Now / Next */
 const nowEl=document.getElementById('now');
 function myEvents(){
- const a=ARRIVALS.find(x=>who&&x.names.includes(who));if(!a)return EVENTS;
- const st=new Date('2026-12-21T'+a.land+':00+01:00');
- return [{n:'land',lbl:'You land at Schiphol ('+a.flt+')',why:'Passport control can take 1–2 hours; then about 30 min by taxi to the Mandarin',st,en:new Date(st.getTime()+165*60000),booked:false,day:'Mon 21'},...EVENTS].sort((x,y)=>x.st-y.st);
+ const extra=[];const a=ARRIVALS.find(x=>who&&x.names.includes(who));
+ if(a){const st=new Date('2026-12-21T'+a.land+':00+01:00');extra.push({n:'land',lbl:'You land at Schiphol ('+a.flt+')',why:'Passport control can take 1–2 hours; then about 30 min by taxi to the Mandarin',st,en:new Date(st.getTime()+165*60000),booked:false,day:'Mon 21'});}
+ const o=ONWARD.find(x=>who&&x.names.includes(who));
+ if(o)for(const it of o.items){const st=new Date(it.at+':00+01:00');extra.push({n:it.lbl,lbl:it.lbl,why:it.txt,st,en:new Date(st.getTime()+it.dur*60000),booked:false,day:it.d});}
+ return extra.length?[...extra,...EVENTS].sort((x,y)=>x.st-y.st):EVENTS;
 }
 function nowCard(){
  const E=myEvents(),t=new Date(),cur=E.find(e=>e.st<=t&&t<e.en),nx=E.find(e=>e.st>t);
