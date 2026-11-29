@@ -11,6 +11,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="AMS 26">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -58,8 +59,14 @@ details.hid summary{cursor:pointer;color:var(--mute);font-size:14px;min-height:4
 h1{font:400 clamp(38px,6vw,56px)/1.05 "Instrument Serif",Georgia,serif;margin:0;text-wrap:balance}
 .sub{margin:8px 0 0;color:#d6defb;font-size:16px}
 .sub a{color:#fff}
-.fig{position:relative;height:clamp(300px,52vw,500px);margin-top:20px;border-radius:14px;overflow:hidden;background:var(--land)}
+.fig{position:relative;height:clamp(340px,60vw,520px);margin-top:20px;border-radius:14px;overflow:hidden;background:var(--land)}
 .fig>svg{position:absolute;inset:0;width:100%;height:100%}
+#lmap{position:absolute;inset:0;z-index:1;font:14px Inter,sans-serif}
+.lpin{width:22px;height:22px;border-radius:50%;border:2.5px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.35)}.lpin.hotel{width:30px;height:30px;display:grid;place-items:center;color:#fff;font:700 14px Inter,sans-serif}
+.leaflet-popup-content{margin:12px 14px;min-width:190px}.leaflet-popup-content h4{margin:0 0 2px;font:400 20px/1.15 'Instrument Serif',Georgia,serif}.leaflet-popup-content p{margin:4px 0;color:#5b6378;font-size:13px}
+.pact{display:flex;gap:8px;margin-top:8px}.pact a,.pact button{display:inline-flex;align-items:center;min-height:34px;padding:0 10px;border-radius:8px;border:1px solid #d5dbe8;background:#fff;color:#141a2e!important;text-decoration:none;font:600 13px Inter,sans-serif;cursor:pointer}.pact a.go{background:#1d3fbf;border-color:#1d3fbf;color:#fff!important}
+.locbtn{font:600 13px Inter,sans-serif;min-height:36px;padding:0 12px;border-radius:8px;border:0;background:#fff;color:#1d3fbf;box-shadow:0 1px 5px rgba(0,0,0,.3);cursor:pointer}
+.me{width:16px;height:16px;border-radius:50%;background:#2b7cff;border:3px solid #fff;box-shadow:0 0 0 6px rgba(43,124,255,.25)}
 .pin{cursor:pointer}.pin:focus{outline:none}.pin:focus circle.c{stroke:#ffd84d;stroke-width:4}
 .pin text{font:600 13px Inter,sans-serif}
 .legend{margin:10px 0 0;font-size:13px;color:#d6defb}
@@ -116,8 +123,8 @@ footer{color:var(--mute);font-size:13px;border-top:1px solid var(--line)}
     <div class="wx" id="wx"></div>
     <div class="rem"><button id="rem" class="rbtn">Turn on reminders</button><span id="remmsg"></span></div>
     <p class="install" id="install" hidden>Add to your Home Screen: tap <b>Share</b>, then <b>Add to Home Screen</b>. After that it works offline.</p>
-    <div class="fig" id="fig"><svg id="map" role="img" aria-label="Map of central Amsterdam with area pins"></svg></div>
-    <p class="legend">Tap an area to show only its places. Numbers show how many places are in each area.</p>
+    <div class="fig" id="fig"><svg id="map" role="img" aria-label="Map of central Amsterdam with area pins"></svg><div id="lmap" hidden></div></div>
+    <p class="legend" id="legend">Tap an area to show only its places. Numbers show how many places are in each area.</p>
   </div>
 </header>
 
@@ -292,6 +299,7 @@ document.getElementById('days').addEventListener('click',e=>{const b=e.target.cl
 const svg=document.getElementById('map'),fig=document.getElementById('fig');
 const B={w:4.848,e:4.937,s:52.3485,n:52.3815},K=Math.cos(52.365*Math.PI/180);
 function drawMap(){
+ if(LMAP){lmapSync();return;}
  const W=fig.clientWidth,H=fig.clientHeight;if(!W||!H)return;
  const kmW=(B.e-B.w)*111.32*K,kmH=(B.n-B.s)*111.32,sc=Math.min(W/kmW,H/kmH)*0.94;
  const ox=W/2-kmW*sc/2,oy=H/2-kmH*sc/2;
@@ -326,6 +334,40 @@ const pick=k=>{area=area===k?null:k;hl=null;showTab('places');render();document.
 svg.addEventListener('click',e=>{const g=e.target.closest('.pin');if(g)pick(g.dataset.a);});
 svg.addEventListener('keydown',e=>{const g=e.target.closest('.pin');if(g&&(e.key==='Enter'||e.key===' ')){e.preventDefault();pick(g.dataset.a);}});
 const ro=new ResizeObserver(drawMap);ro.observe(fig);
+
+/* Interactive map (Leaflet + CARTO tiles); the drawn map above stays as the offline fallback */
+let LMAP=null;const MK={};
+function todayIdx(){const d=new Date().toLocaleDateString('en-CA',{timeZone:TZ});return d==='2026-12-22'?1:d==='2026-12-23'?2:0;}
+function popupHtml(p){const i=todayIdx(),day=['Mon 21','Tue 22','Wed 23'][i];
+ return `<h4>${esc(p.n)}</h4><p>${esc(CAT[p.cat].n)} · ${esc(p.ad)}</p>${p.cat==='stay'?'<p>Our hotel</p>':`<p>${day}: ${esc(p.h[i])}${p.bk?' · '+esc(p.bk):''}</p>`}
+ <div class="pact"><a class="go" href="${gmap(p)}" target="_blank" rel="noopener">Directions</a><button data-card="${p.id}">Details</button></div>`;}
+function lmapSync(){if(!LMAP)return;for(const p of P){const m=MK[p.id],on=cat==='all'||p.cat===cat;if(on&&!LMAP.hasLayer(m))m.addTo(LMAP);if(!on&&LMAP.hasLayer(m))m.remove();}}
+function initLeaflet(){
+ const el=document.getElementById('lmap');el.hidden=false;svg.style.display='none';
+ document.getElementById('legend').textContent='Tap a pin for today’s hours and directions. Pinch to zoom.';
+ LMAP=L.map(el,{zoomControl:false,scrollWheelZoom:false,attributionControl:true,tap:true});
+ L.control.zoom({position:'bottomright'}).addTo(LMAP);
+ L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png',{maxZoom:19,subdomains:'abcd',
+  attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://carto.com/attributions">CARTO</a>'}).addTo(LMAP);
+ for(const p of P){const hotel=p.cat==='stay';
+  const icon=L.divIcon({className:'',html:`<div class="lpin${hotel?' hotel':''}" style="background:${CAT[p.cat].c}">${hotel?'H':''}</div>`,iconSize:hotel?[30,30]:[22,22],iconAnchor:hotel?[15,15]:[11,11],popupAnchor:[0,-12]});
+  MK[p.id]=L.marker([p.la,p.lo],{icon,title:p.n,zIndexOffset:hotel?1000:0}).bindPopup(()=>popupHtml(p),{maxWidth:260}).addTo(LMAP);}
+ LMAP.fitBounds(L.latLngBounds(P.map(p=>[p.la,p.lo])),{padding:[24,24],maxZoom:15});
+ LMAP.on('focus click',()=>LMAP.scrollWheelZoom.enable());
+ const Loc=L.Control.extend({onAdd(){const b=L.DomUtil.create('button','locbtn');b.type='button';b.textContent='Locate me';L.DomEvent.disableClickPropagation(b);
+  b.onclick=()=>{if(!navigator.geolocation){b.textContent='Not available';return;}b.textContent='Locating…';
+   navigator.geolocation.getCurrentPosition(pos=>{const ll=[pos.coords.latitude,pos.coords.longitude];
+    if(window._me)window._me.setLatLng(ll);else window._me=L.marker(ll,{icon:L.divIcon({className:'',html:'<div class="me"></div>',iconSize:[22,22],iconAnchor:[11,11]}),zIndexOffset:2000}).addTo(LMAP);
+    LMAP.setView(ll,Math.max(LMAP.getZoom(),15));b.textContent='Locate me';},()=>{b.textContent='Location off';},{enableHighAccuracy:true,timeout:10000});};
+  return b;}});
+ new Loc({position:'topright'}).addTo(LMAP);
+ el.addEventListener('click',e=>{const b=e.target.closest('[data-card]');if(!b)return;LMAP.closePopup();
+  cat='all';area=null;hl=b.dataset.card;showTab('places');render();const c=document.getElementById(hl);if(c)c.scrollIntoView({behavior:'smooth',block:'center'});});
+ lmapSync();
+}
+{const sc=document.createElement('script');sc.src='https://unpkg.com/leaflet@1.9.4/dist/leaflet.js';sc.crossOrigin='';
+ sc.onload=()=>{try{initLeaflet();}catch(e){LMAP=null;document.getElementById('lmap').hidden=true;svg.style.display='';drawMap();}};
+ document.head.appendChild(sc);}
 render();
 
 /* Who are you? (stored on this device only) */
