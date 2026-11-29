@@ -1,7 +1,7 @@
 // Amsterdam 26 service worker: app shell cache-first, weather network-first.
 // OneSignal's worker handles push events; it shares this file and scope.
 importScripts('https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.sw.js');
-const CACHE = 'ams26-v10';
+const CACHE = 'ams26-v11';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './bookings.ics', './plan.ics',
   './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png'];
 
@@ -21,7 +21,7 @@ self.addEventListener('fetch', e => {
   const url = new URL(req.url);
   // Weather and fonts: network first, fall back to the last copy.
   // Map library and tiles too, so areas you've already viewed still show offline.
-  if (url.hostname.endsWith('open-meteo.com') || url.hostname.includes('fonts.g') || url.hostname === 'unpkg.com' || url.hostname.endsWith('basemaps.cartocdn.com')) {
+  if (url.hostname.endsWith('open-meteo.com') || url.hostname.includes('fonts.g') || url.hostname === 'unpkg.com' || url.hostname === 'tile.openstreetmap.org') {
     e.respondWith(fetch(req).then(res => {
       const copy = res.clone();
       caches.open(CACHE).then(c => c.put(req, copy));

@@ -347,8 +347,8 @@ function initLeaflet(){
  document.getElementById('legend').textContent='Tap a pin for today’s hours and directions. Pinch to zoom.';
  LMAP=L.map(el,{zoomControl:false,scrollWheelZoom:false,attributionControl:true,tap:true});
  L.control.zoom({position:'bottomright'}).addTo(LMAP);
- L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png',{maxZoom:19,subdomains:'abcd',
-  attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://carto.com/attributions">CARTO</a>'}).addTo(LMAP);
+ L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,
+  attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'}).addTo(LMAP);
  for(const p of P){const hotel=p.cat==='stay';
   const icon=L.divIcon({className:'',html:`<div class="lpin${hotel?' hotel':''}" style="background:${CAT[p.cat].c}">${hotel?'H':''}</div>`,iconSize:hotel?[30,30]:[22,22],iconAnchor:hotel?[15,15]:[11,11],popupAnchor:[0,-12]});
   MK[p.id]=L.marker([p.la,p.lo],{icon,title:p.n,zIndexOffset:hotel?1000:0}).bindPopup(()=>popupHtml(p),{maxWidth:260}).addTo(LMAP);}
