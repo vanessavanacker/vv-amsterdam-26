@@ -1,0 +1,21 @@
+name: Push reminders
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "test = send one notification now; schedule = queue all trip reminders"
+        required: true
+        default: test
+        type: choice
+        options: [test, schedule]
+jobs:
+  send:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python scripts/schedule_reminders.py "${{ inputs.mode }}"
+        env:
+          ONESIGNAL_REST_API_KEY: ${{ secrets.ONESIGNAL_REST_API_KEY }}

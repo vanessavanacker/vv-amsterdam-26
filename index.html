@@ -36,6 +36,7 @@ header{background:var(--delft);color:#fff;padding-top:max(clamp(24px,4vw,56px),c
 .now .w{text-align:right;font-size:14px;color:#5b6378;white-space:nowrap}.now .w b{display:block;font:600 22px Inter,sans-serif;color:#141a2e}
 .now .nx{grid-column:1/-1;font-size:14px;color:#5b6378;border-top:1px solid #e3e7f0;padding-top:8px;margin-top:4px}
 .wx{display:flex;gap:8px;overflow-x:auto;margin-top:10px;padding-bottom:2px}.wx div{flex:none;background:rgba(255,255,255,.12);border-radius:10px;padding:6px 10px;font-size:13px;color:#e6ebfd;white-space:nowrap}.wx b{display:block;color:#fff;font-size:15px}
+.rem{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin-top:12px}.rbtn{font:600 15px Inter,sans-serif;min-height:44px;padding:0 16px;border-radius:22px;border:0;background:#fff;color:#1d3fbf;cursor:pointer}.rbtn:disabled{opacity:.7}.rbtn:focus-visible{outline:3px solid #ffd84d;outline-offset:2px}#remmsg{font-size:14px;color:#d6defb}
 .install{margin-top:10px;font-size:14px;color:#d6defb}.install b{color:#fff}
 .cal{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 20px}.cal a{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border-radius:10px;border:1px solid var(--line);text-decoration:none;font-weight:600;font-size:15px;background:var(--card)}.cal a.go{background:var(--delft);color:#fff;border-color:var(--delft)}
 .what.past{opacity:.55}.t.cur,.what.cur strong,.what.cur button{color:var(--red)}
@@ -97,6 +98,7 @@ footer{color:var(--mute);font-size:13px;border-top:1px solid var(--line)}
     <p class="sub">Christmas trip guide: 14 spots from the shared <a href="https://maps.app.goo.gl/3Fiu3vtJ3uUZCUfa8">“Amsterdam 26” Maps list</a>, with hours for Mon, Tue and Wed. Home base: Mandarin Oriental Conservatorium.</p>
     <div class="now" id="now" aria-live="polite"></div>
     <div class="wx" id="wx"></div>
+    <div class="rem"><button id="rem" class="rbtn">Turn on reminders</button><span id="remmsg"></span></div>
     <p class="install" id="install" hidden>Add to your Home Screen: tap <b>Share</b>, then <b>Add to Home Screen</b>. After that it works offline.</p>
     <div class="fig" id="fig"><svg id="map" role="img" aria-label="Map of central Amsterdam with area pins"></svg></div>
     <p class="legend">Tap an area to show only its places. Numbers show how many places are in each area.</p>
@@ -330,6 +332,52 @@ if(isApple&&location.protocol==='https:'){for(const id of ['cal-book','cal-plan'
 /* Install hint on iPhone Safari */
 const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
 if(/iPhone|iPad/.test(navigator.userAgent)&&!standalone)document.getElementById('install').hidden=false;
+
+/* Push reminders (OneSignal). SDK loads only when tapped: eager loading crashes iOS. */
+const OS_APP='df492573-d259-4878-bea6-eeb053d06fa2';
+const iOS=/iPhone|iPad/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+const remBtn=document.getElementById('rem'),remMsg=document.getElementById('remmsg');
+const remSay=(b,m)=>{remBtn.textContent=b;remMsg.textContent=m||'';};
+let OSp=null,OSobj=null;
+function loadOS(){
+ if(OSp)return OSp;
+ OSp=new Promise((res,rej)=>{
+  window.OneSignalDeferred=window.OneSignalDeferred||[];
+  const sc=document.createElement('script');sc.src='https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js';sc.defer=true;
+  sc.onerror=()=>{OSp=null;rej(new Error('load'));};document.head.appendChild(sc);
+  const dir=location.pathname.replace(/[^/]*$/,'');
+  OneSignalDeferred.push(async OS=>{try{
+   await OS.init({appId:OS_APP,serviceWorkerPath:dir.slice(1)+'sw.js',serviceWorkerParam:{scope:dir},notifyButton:{enable:false},promptOptions:{slidedown:{prompts:[]}}});
+   OSobj=OS;res(OS);}catch(e){OSp=null;rej(e);}});
+ });
+ return OSp;
+}
+function remState(){
+ if(!('Notification' in window)||!('serviceWorker' in navigator)){
+  if(iOS&&!standalone){remSay('Turn on reminders','Add to Home Screen first, then open it from there.');return;}
+  remBtn.hidden=true;remMsg.textContent='This browser can’t show notifications.';return;}
+ const p=Notification.permission;
+ if(p==='granted')remSay('Reminders on ✓','Pings before each booking and a morning rundown.');
+ else if(p==='denied')remSay('Reminders blocked','Allow notifications for this app in your phone’s Settings.');
+ else remSay('Turn on reminders','');
+}
+async function subscribe(OS){
+ await OS.Notifications.requestPermission();
+ if(OS.Notifications.permission){await OS.User.addTag('trip','ams26');try{localStorage.setItem('ams26-rem','1')}catch(e){}}
+ remState();
+}
+remBtn.addEventListener('click',async()=>{
+ if(iOS&&!standalone){remState();document.getElementById('install').hidden=false;return;}
+ if(!('Notification' in window))return;
+ if(OSobj){remBtn.disabled=true;try{await subscribe(OSobj);}catch(e){remSay('Try again','Couldn’t turn on reminders.');}remBtn.disabled=false;return;}
+ remBtn.disabled=true;remSay('Getting ready…');
+ try{const OS=await loadOS();
+  if(iOS){remSay('Allow notifications','Tap once more to confirm.');}  /* iOS needs the permission call inside a fresh tap */
+  else await subscribe(OS);
+ }catch(e){remSay('Try again','Couldn’t reach the reminder service.');}
+ remBtn.disabled=false;
+});
+remState();
 
 /* Offline */
 if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))navigator.serviceWorker.register('sw.js').catch(()=>{});
