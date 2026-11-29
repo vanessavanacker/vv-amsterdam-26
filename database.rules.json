@@ -1,0 +1,31 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "suggestions": {
+      ".read": true,
+      "$id": {
+        ".write": "!data.exists() && newData.exists()",
+        ".validate": "newData.hasChildren(['by', 'title', 'type', 'day', 'ts'])",
+        "by":    { ".validate": "newData.isString() && newData.val().matches(/^(VV|Lydia|Dipali|Samir|Kara)$/)" },
+        "title": { ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 80" },
+        "type":  { ".validate": "newData.isString() && newData.val().matches(/^(eat|drink|see|shop|do)$/)" },
+        "day":   { ".validate": "newData.isString() && newData.val().matches(/^(any|mon|tue|wed)$/)" },
+        "place": { ".validate": "newData.isString() && newData.val().length <= 300" },
+        "note":  { ".validate": "newData.isString() && newData.val().length <= 300" },
+        "ts":    { ".validate": "newData.val() === now" },
+        "status": {
+          ".write": "data.parent().exists()",
+          ".validate": "newData.isString() && newData.val().matches(/^(new|plan|hidden)$/)"
+        },
+        "likes": {
+          "$who": {
+            ".write": "data.parent().parent().exists() && $who.matches(/^(VV|Lydia|Dipali|Samir|Kara)$/)",
+            ".validate": "newData.val() === true"
+          }
+        },
+        "$other": { ".validate": false }
+      }
+    }
+  }
+}

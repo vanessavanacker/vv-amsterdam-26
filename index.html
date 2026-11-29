@@ -41,6 +41,19 @@ header{background:var(--delft);color:#fff;padding-top:max(clamp(24px,4vw,56px),c
 .install{margin-top:10px;font-size:14px;color:#d6defb}.install b{color:#fff}
 .cal{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 20px}.cal a{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border-radius:10px;border:1px solid var(--line);text-decoration:none;font-weight:600;font-size:15px;background:var(--card)}.cal a.go{background:var(--delft);color:#fff;border-color:var(--delft)}
 .arr{margin-bottom:22px}.arr h3{font:400 30px/1.1 'Instrument Serif',Georgia,serif;margin:0 0 10px}.arow{display:grid;grid-template-columns:5.5em minmax(0,1fr) auto;gap:4px 16px;align-items:baseline;padding:10px 0;border-bottom:1px solid var(--line)}.arow .t{font-size:17px}.arow small{display:block;color:var(--mute);font-size:14px}.arow a{font-size:14px;white-space:nowrap}
+.ifrm{display:grid;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:22px}
+.ifrm h3{font:400 26px/1.1 'Instrument Serif',Georgia,serif;margin:0}
+.ifrm label{display:grid;gap:4px;font-size:14px;font-weight:600}
+.ifrm input,.ifrm select,.ifrm textarea{font:16px Inter,sans-serif;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);width:100%}
+.ifrm textarea{min-height:70px;resize:vertical}.ifrm .row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.ifrm button[type=submit]{justify-self:start;font:600 16px Inter,sans-serif;min-height:44px;padding:0 18px;border:0;border-radius:10px;background:var(--delft);color:#fff;cursor:pointer}
+.ifrm .msg{font-size:14px;color:var(--mute);margin:0}
+.idea{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-bottom:12px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 12px}
+.idea h4{margin:0;font:400 22px/1.15 'Instrument Serif',Georgia,serif}.idea p{margin:0;font-size:15px;grid-column:1/-1}.idea .by{font-size:13px;color:var(--mute);grid-column:1/-1}
+.heart{font:600 15px Inter,sans-serif;min-height:40px;min-width:56px;border-radius:20px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}.heart.on{background:var(--red);border-color:var(--red);color:#fff}
+.iact{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px;font-size:14px}.iact a,.iact button{display:inline-flex;align-items:center;min-height:36px;padding:0 12px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);text-decoration:none;font:500 14px Inter,sans-serif;cursor:pointer}
+.inplan{display:inline-block;font:600 12px Inter,sans-serif;color:#fff;background:#1f8a5b;border-radius:6px;padding:2px 7px;vertical-align:4px;margin-left:4px}
+details.hid summary{cursor:pointer;color:var(--mute);font-size:14px;min-height:40px}
 .what.past{opacity:.55}.t.cur,.what.cur strong,.what.cur button{color:var(--red)}
 h1{font:400 clamp(38px,6vw,56px)/1.05 "Instrument Serif",Georgia,serif;margin:0;text-wrap:balance}
 .sub{margin:8px 0 0;color:#d6defb;font-size:16px}
@@ -114,6 +127,7 @@ footer{color:var(--mute);font-size:13px;border-top:1px solid var(--line)}
   <div class="tabs" role="tablist">
     <button class="tab" role="tab" id="tab-places" aria-selected="true">Places</button>
     <button class="tab" role="tab" id="tab-plan" aria-selected="false">3-day plan</button>
+    <button class="tab" role="tab" id="tab-ideas" aria-selected="false">Ideas <span id="ideas-n"></span></button>
   </div>
 
   <section id="places">
@@ -135,6 +149,22 @@ footer{color:var(--mute);font-size:13px;border-top:1px solid var(--line)}
     <div class="cal"><a class="go" id="cal-book" href="bookings.ics">Add bookings to calendar</a><a id="cal-plan" href="plan.ics">Add full plan</a></div>
     <p class="status">A suggested order that keeps each day in one part of town, starting from the Mandarin. Tap a name to see its card. Booked items are fixed; the rest are suggestions.</p>
     <div id="days"></div>
+  </section>
+  <section id="ideas" hidden>
+    <form class="ifrm" id="ifrm" novalidate>
+      <h3>Suggest something</h3>
+      <p class="msg" id="iwho"></p>
+      <label>What is it?<input id="i-title" maxlength="80" required placeholder="e.g. Rijksmuseum, Café de Jaren"></label>
+      <div class="row2">
+        <label>Type<select id="i-type"><option value="eat">Eat</option><option value="drink">Drink</option><option value="see">See</option><option value="shop">Shop</option><option value="do" selected>Do</option></select></label>
+        <label>Which day?<select id="i-day"><option value="any">Any day</option><option value="mon">Mon 21</option><option value="tue">Tue 22</option><option value="wed">Wed 23</option></select></label>
+      </div>
+      <label>Google Maps link or address (optional)<input id="i-place" maxlength="300" inputmode="url"></label>
+      <label>Why? (optional)<textarea id="i-note" maxlength="300"></textarea></label>
+      <button type="submit">Add idea</button>
+      <p class="msg" id="imsg" aria-live="polite"></p>
+    </form>
+    <div id="ilist"><p class="status">Loading ideas…</p></div>
   </section>
 </div></main>
 
@@ -244,9 +274,8 @@ function render(){
 
 /* tabs */
 const tp=document.getElementById('tab-places'),tl=document.getElementById('tab-plan');
-function showTab(t){const pl=t==='places';tp.setAttribute('aria-selected',pl);tl.setAttribute('aria-selected',!pl);
- document.getElementById('places').hidden=!pl;document.getElementById('plan').hidden=pl;}
-tp.onclick=()=>showTab('places');tl.onclick=()=>showTab('plan');
+function showTab(t){document.querySelector('.bar').hidden=t!=='places';for(const k of ['places','plan','ideas']){document.getElementById('tab-'+k).setAttribute('aria-selected',k===t);document.getElementById(k).hidden=k!==t;}}
+tp.onclick=()=>showTab('places');tl.onclick=()=>showTab('plan');document.getElementById('tab-ideas').onclick=()=>showTab('ideas');
 const noFlight=GROUP.filter(n=>!ARRIVALS.some(a=>a.names.includes(n)));
 document.getElementById('arrivals').innerHTML=ARRIVALS.map(a=>{
  return `<div class="arow"><div class="t">${esc(a.land)}</div><div><strong>${esc(a.who)}</strong> · ${esc(a.flt)} from ${esc(a.from)}<small>${esc(a.note)}. At the hotel around ${esc(a.hotel)}.</small></div><a href="${esc(a.track)}">Flight status</a></div>`;}).join('')
@@ -309,10 +338,62 @@ function whoDraw(edit){
 }
 whoEl.addEventListener('click',async e=>{const b=e.target.closest('[data-who]');if(!b)return;
  who=b.dataset.who;try{localStorage.setItem('ams26-who',who);}catch(_){}
- whoDraw();nowCard();
+ whoDraw();nowCard();if(typeof ideasDraw==='function')ideasDraw();
  if('Notification' in window&&Notification.permission==='granted'){try{const OS=await loadOS();await tagMe(OS);}catch(_){}}
 });
 whoDraw();
+
+/* Ideas: shared suggestions in Firebase Realtime Database (REST, no SDK) */
+const DB='https://ams26-e1b74-default-rtdb.europe-west1.firebasedatabase.app';
+let IDEAS={},ideasOK=false;
+try{IDEAS=JSON.parse(localStorage.getItem('ams26-ideas')||'{}')||{};}catch(e){}
+const TYPES={eat:'Eat',drink:'Drink',see:'See',shop:'Shop',do:'Do'},DAYS={any:'Any day',mon:'Mon 21',tue:'Tue 22',wed:'Wed 23'};
+const CC={...Object.fromEntries(Object.entries(CAT).map(([k,v])=>[k,v.c])),do:'#0f8ca0'};
+const placeLink=p=>/^https:\/\//i.test(p)?p:'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(p+', Amsterdam');
+function ideasDraw(){
+ const iw=document.getElementById('iwho');iw.textContent=who?`Posting as ${who}`:'Pick your name at the top of the app first.';
+ const all=Object.entries(IDEAS||{}).filter(([,v])=>v&&v.title).map(([id,v])=>({id,...v,n:v.likes?Object.keys(v.likes).length:0}));
+ const vis=all.filter(x=>x.status!=='hidden').sort((a,b)=>b.n-a.n||(b.ts||0)-(a.ts||0)),hid=all.filter(x=>x.status==='hidden');
+ document.getElementById('ideas-n').textContent=vis.length?'('+vis.length+')':'';
+ const item=x=>{const mine=!!(who&&x.likes&&x.likes[who]);
+  return `<div class="idea"><h4>${esc(x.title)}${x.status==='plan'?' <span class="inplan">In the plan</span>':''}</h4>
+  <button class="heart${mine?' on':''}" data-like="${esc(x.id)}" aria-pressed="${mine}" aria-label="Like">♥ ${x.n}</button>
+  <div class="by"><span class="dot" style="background:${CC[x.type]||'#888'}"></span>${esc(TYPES[x.type]||'')} · ${esc(DAYS[x.day]||'Any day')} · from ${esc(x.by)}${x.n?` · liked by ${esc(Object.keys(x.likes).join(', '))}`:''}</div>
+  ${x.note?`<p>${esc(x.note)}</p>`:''}
+  <div class="iact">${x.place?`<a href="${esc(placeLink(x.place))}">Map</a>`:''}${who==='VV'?(x.status==='hidden'?`<button data-st="new" data-id="${esc(x.id)}">Restore</button>`:`${x.status==='plan'?`<button data-st="new" data-id="${esc(x.id)}">Not in plan</button>`:`<button data-st="plan" data-id="${esc(x.id)}">Add to plan</button>`}<button data-st="hidden" data-id="${esc(x.id)}">Hide</button>`):''}</div></div>`;};
+ document.getElementById('ilist').innerHTML=(vis.length?vis.map(item).join(''):`<p class="status">${ideasOK?'No ideas yet. Add the first one.':'Couldn’t load ideas. Check your connection.'}</p>`)
+  +(who==='VV'&&hid.length?`<details class="hid"><summary>Hidden (${hid.length})</summary>${hid.map(item).join('')}</details>`:'');
+}
+async function ideasLoad(){
+ try{const r=await fetch(DB+'/suggestions.json',{cache:'no-store'});if(!r.ok)throw 0;IDEAS=(await r.json())||{};ideasOK=true;
+  try{localStorage.setItem('ams26-ideas',JSON.stringify(IDEAS));}catch(e){}}catch(e){ideasOK=Object.keys(IDEAS).length>0;}
+ ideasDraw();
+}
+async function dbWrite(path,method,body){const r=await fetch(DB+path+'.json',{method,headers:{'Content-Type':'application/json'},body:body===undefined?undefined:JSON.stringify(body)});if(!r.ok)throw new Error(r.status);return r;}
+document.getElementById('ifrm').addEventListener('submit',async e=>{e.preventDefault();
+ const m=document.getElementById('imsg'),title=document.getElementById('i-title').value.trim();
+ if(!who){m.textContent='Pick your name at the top first.';return;}
+ if(!title){m.textContent='Add what it is.';document.getElementById('i-title').focus();return;}
+ const btn=e.target.querySelector('button[type=submit]');btn.disabled=true;m.textContent='Adding…';
+ const rec={by:who,title,type:document.getElementById('i-type').value,day:document.getElementById('i-day').value,ts:{'.sv':'timestamp'}};
+ const place=document.getElementById('i-place').value.trim(),note=document.getElementById('i-note').value.trim();
+ if(place)rec.place=place.slice(0,300);if(note)rec.note=note.slice(0,300);
+ try{await dbWrite('/suggestions','POST',rec);e.target.reset();document.getElementById('i-type').value='do';m.textContent='Added. Thanks!';await ideasLoad();}
+ catch(err){m.textContent='Couldn’t add it. Check your connection and try again.';}
+ btn.disabled=false;
+});
+document.getElementById('ilist').addEventListener('click',async e=>{
+ const h=e.target.closest('[data-like]'),st=e.target.closest('[data-st]');
+ try{
+  if(h){if(!who){alertWho();return;}const id=h.dataset.like,on=!!(IDEAS[id]&&IDEAS[id].likes&&IDEAS[id].likes[who]);
+   await dbWrite(`/suggestions/${encodeURIComponent(id)}/likes/${encodeURIComponent(who)}`,on?'DELETE':'PUT',on?undefined:true);await ideasLoad();}
+  else if(st){await dbWrite(`/suggestions/${encodeURIComponent(st.dataset.id)}/status`,'PUT',st.dataset.st);await ideasLoad();}
+ }catch(err){document.getElementById('imsg').textContent='Couldn’t save that. Try again.';}
+});
+function alertWho(){window.scrollTo({top:0,behavior:'smooth'});whoDraw(true);}
+ideasDraw();ideasLoad();
+try{const es=new EventSource(DB+'/suggestions.json');let tmo;es.addEventListener('put',()=>{clearTimeout(tmo);tmo=setTimeout(ideasLoad,300);});es.addEventListener('patch',()=>{clearTimeout(tmo);tmo=setTimeout(ideasLoad,300);});}catch(e){}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)ideasLoad();});
 
 /* Now / Next */
 const nowEl=document.getElementById('now');
