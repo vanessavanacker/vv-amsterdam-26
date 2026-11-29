@@ -246,7 +246,8 @@ const PLAN=[
   ['21:30','Door 74','Text in the afternoon to book',120]]}];
 const GROUP=['VV','Lydia','Dipali','Samir','Kara'];
 const ARRIVALS=[
- {names:['VV','Lydia'],who:'VV & Lydia',flt:'DL46',from:'New York JFK',land:'12:00',note:'Allow 1–2 hours for non-EU passport control (new EES fingerprint registration) plus bags',hotel:'14:30–15:00',track:'https://www.flightradar24.com/data/flights/dl46'}];
+ {names:['VV','Lydia'],who:'VV & Lydia',flt:'DL46',from:'New York JFK',land:'12:00',note:'Allow 1–2 hours for non-EU passport control (new EES fingerprint registration) plus bags',hotel:'14:30–15:00',track:'https://www.flightradar24.com/data/flights/dl46'},
+ {names:['Dipali','Samir'],who:'Dipali & Samir',flt:'BA434',from:'London Heathrow',land:'10:45',note:'Time from Schiphol’s winter timetable, so check the booking. The UK is outside Schengen, so passport control and EES registration apply',hotel:'12:30–13:00',track:'https://www.flightradar24.com/data/flights/ba434'}].sort((a,b)=>a.land.localeCompare(b.land));
 /* Amsterdam is UTC+1 in December */
 const EVENTS=PLAN.flatMap(day=>day.s.map(([t,n,why,dur])=>{const st=new Date(day.date+'T'+t+':00+01:00');
  return {n,lbl:({'Celine':'Shopping on P.C. Hooftstraat','Stedelijk Museum':'Kusama at the Stedelijk','Prada at De Bijenkorf':'Shopping at De Bijenkorf','Mandarin Oriental Conservatorium':'Mandarin Oriental','Light Festival':'Amsterdam Light Festival'})[n]||n,why,st,en:new Date(st.getTime()+dur*60000),booked:/^Booked/.test(why),day:day.d.split(' · ')[0]};}));
