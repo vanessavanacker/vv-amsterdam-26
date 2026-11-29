@@ -36,6 +36,7 @@ header{background:var(--delft);color:#fff;padding-top:max(clamp(24px,4vw,56px),c
 .now .w{text-align:right;font-size:14px;color:#5b6378;white-space:nowrap}.now .w b{display:block;font:600 22px Inter,sans-serif;color:#141a2e}
 .now .nx{grid-column:1/-1;font-size:14px;color:#5b6378;border-top:1px solid #e3e7f0;padding-top:8px;margin-top:4px}
 .wx{display:flex;gap:8px;overflow-x:auto;margin-top:10px;padding-bottom:2px}.wx div{flex:none;background:rgba(255,255,255,.12);border-radius:10px;padding:6px 10px;font-size:13px;color:#e6ebfd;white-space:nowrap}.wx b{display:block;color:#fff;font-size:15px}
+.who{margin-top:16px;display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:15px;color:#d6defb}.who b{color:#fff}.who button{font:600 15px Inter,sans-serif;min-height:40px;padding:0 14px;border-radius:20px;border:1px solid rgba(255,255,255,.5);background:transparent;color:#fff;cursor:pointer}.who button.ln{border:0;min-height:auto;padding:0;text-decoration:underline;font-weight:500;color:#d6defb}
 .rem{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin-top:12px}.rbtn{font:600 15px Inter,sans-serif;min-height:44px;padding:0 16px;border-radius:22px;border:0;background:#fff;color:#1d3fbf;cursor:pointer}.rbtn:disabled{opacity:.7}.rbtn:focus-visible{outline:3px solid #ffd84d;outline-offset:2px}#remmsg{font-size:14px;color:#d6defb}
 .install{margin-top:10px;font-size:14px;color:#d6defb}.install b{color:#fff}
 .cal{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 20px}.cal a{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border-radius:10px;border:1px solid var(--line);text-decoration:none;font-weight:600;font-size:15px;background:var(--card)}.cal a.go{background:var(--delft);color:#fff;border-color:var(--delft)}
@@ -97,6 +98,7 @@ footer{color:var(--mute);font-size:13px;border-top:1px solid var(--line)}
   <div class="wrap">
     <h1>Amsterdam, Dec 21–23</h1>
     <p class="sub">Christmas trip guide: 14 spots from the shared <a href="https://maps.app.goo.gl/3Fiu3vtJ3uUZCUfa8">“Amsterdam 26” Maps list</a>, with hours for Mon, Tue and Wed. Home base: Mandarin Oriental Conservatorium.</p>
+    <div class="who" id="who"></div>
     <div class="now" id="now" aria-live="polite"></div>
     <div class="wx" id="wx"></div>
     <div class="rem"><button id="rem" class="rbtn">Turn on reminders</button><span id="remmsg"></span></div>
@@ -198,8 +200,9 @@ const PLAN=[
   ['11:00','Mandarin Oriental Conservatorium','Free morning; any shopping still left',120],
   ['18:30','The Pantry','Dutch classics near Leidseplein',90],
   ['21:30','Door 74','Text in the afternoon to book',120]]}];
+const GROUP=['VV','Lydia','Dipali','Samir','Kara'];
 const ARRIVALS=[
- {who:'VV & Lydia',flt:'DL46',from:'New York JFK',land:'12:00',note:'Allow 1–2 hours for non-EU passport control (new EES fingerprint registration) plus bags',hotel:'14:30–15:00',track:'https://www.flightradar24.com/data/flights/dl46'}];
+ {names:['VV','Lydia'],who:'VV & Lydia',flt:'DL46',from:'New York JFK',land:'12:00',note:'Allow 1–2 hours for non-EU passport control (new EES fingerprint registration) plus bags',hotel:'14:30–15:00',track:'https://www.flightradar24.com/data/flights/dl46'}];
 /* Amsterdam is UTC+1 in December */
 const EVENTS=PLAN.flatMap(day=>day.s.map(([t,n,why,dur])=>{const st=new Date(day.date+'T'+t+':00+01:00');
  return {n,lbl:({'Celine':'Shopping on P.C. Hooftstraat','Stedelijk Museum':'Kusama at the Stedelijk','Prada at De Bijenkorf':'Shopping at De Bijenkorf','Mandarin Oriental Conservatorium':'Mandarin Oriental','Light Festival':'Amsterdam Light Festival'})[n]||n,why,st,en:new Date(st.getTime()+dur*60000),booked:/^Booked/.test(why),day:day.d.split(' · ')[0]};}));
@@ -244,8 +247,10 @@ const tp=document.getElementById('tab-places'),tl=document.getElementById('tab-p
 function showTab(t){const pl=t==='places';tp.setAttribute('aria-selected',pl);tl.setAttribute('aria-selected',!pl);
  document.getElementById('places').hidden=!pl;document.getElementById('plan').hidden=pl;}
 tp.onclick=()=>showTab('places');tl.onclick=()=>showTab('plan');
+const noFlight=GROUP.filter(n=>!ARRIVALS.some(a=>a.names.includes(n)));
 document.getElementById('arrivals').innerHTML=ARRIVALS.map(a=>{
- return `<div class="arow"><div class="t">${esc(a.land)}</div><div><strong>${esc(a.who)}</strong> · ${esc(a.flt)} from ${esc(a.from)}<small>${esc(a.note)}. At the hotel around ${esc(a.hotel)}.</small></div><a href="${esc(a.track)}">Flight status</a></div>`;}).join('');
+ return `<div class="arow"><div class="t">${esc(a.land)}</div><div><strong>${esc(a.who)}</strong> · ${esc(a.flt)} from ${esc(a.from)}<small>${esc(a.note)}. At the hotel around ${esc(a.hotel)}.</small></div><a href="${esc(a.track)}">Flight status</a></div>`;}).join('')
+ +(noFlight.length?`<div class="arow"><div class="t">–</div><div><strong>${esc(noFlight.join(', '))}</strong><small>Flight not added yet</small></div><span></span></div>`:'');
 document.getElementById('days').innerHTML=PLAN.map(day=>`<div class="day"><h3>${esc(day.d)}</h3>${day.s.map(([t,n,why])=>{
  const p=P.find(x=>x.n===n);
  const ev=EVENTS.find(e=>e.n===n&&e.day===day.d.split(' · ')[0]&&fmt(e.st)===t);const cls=ev?(ev.en<new Date()?' past':(ev.st<=new Date()?' cur':'')):'';
@@ -294,13 +299,33 @@ svg.addEventListener('keydown',e=>{const g=e.target.closest('.pin');if(g&&(e.key
 const ro=new ResizeObserver(drawMap);ro.observe(fig);
 render();
 
+/* Who are you? (stored on this device only) */
+let who=null;try{who=localStorage.getItem('ams26-who');}catch(e){}
+if(who&&!GROUP.includes(who))who=null;
+const whoEl=document.getElementById('who');
+function whoDraw(edit){
+ if(who&&!edit){whoEl.innerHTML=`Hi <b>${esc(who)}</b> · <button class="ln" id="who-chg">Not you?</button>`;document.getElementById('who-chg').onclick=()=>whoDraw(true);return;}
+ whoEl.innerHTML='Who are you? '+GROUP.map(n=>`<button data-who="${esc(n)}">${esc(n)}</button>`).join('');
+}
+whoEl.addEventListener('click',async e=>{const b=e.target.closest('[data-who]');if(!b)return;
+ who=b.dataset.who;try{localStorage.setItem('ams26-who',who);}catch(_){}
+ whoDraw();nowCard();
+ if('Notification' in window&&Notification.permission==='granted'){try{const OS=await loadOS();await tagMe(OS);}catch(_){}}
+});
+whoDraw();
+
 /* Now / Next */
 const nowEl=document.getElementById('now');
+function myEvents(){
+ const a=ARRIVALS.find(x=>who&&x.names.includes(who));if(!a)return EVENTS;
+ const st=new Date('2026-12-21T'+a.land+':00+01:00');
+ return [{n:'land',lbl:'You land at Schiphol ('+a.flt+')',why:'Passport control can take 1–2 hours; then about 30 min by taxi to the Mandarin',st,en:new Date(st.getTime()+165*60000),booked:false,day:'Mon 21'},...EVENTS].sort((x,y)=>x.st-y.st);
+}
 function nowCard(){
- const t=new Date(),cur=EVENTS.find(e=>e.st<=t&&t<e.en),nx=EVENTS.find(e=>e.st>t);
- const first=EVENTS[0],last=EVENTS[EVENTS.length-1];
+ const E=myEvents(),t=new Date(),cur=E.find(e=>e.st<=t&&t<e.en),nx=E.find(e=>e.st>t);
+ const first=E[0],last=E[E.length-1];
  let k,v,sub='';
- if(t<first.st){const days=Math.ceil((first.st-t)/864e5);k=days>1?days+' days to go':'Tomorrow';v='Amsterdam, Dec 21–23';
+ if(t<first.st){const d0=x=>x.toLocaleDateString('en-CA',{timeZone:TZ}),days=Math.round((new Date(d0(first.st))-new Date(d0(t)))/864e5);k=days>1?days+' days to go':days===1?'Tomorrow':'Today';v='Amsterdam, Dec 21–23';
   sub=`First up: ${esc(first.lbl)} · ${fday(first.st)} ${fmt(first.st)}`;}
  else if(t>last.en){k='Trip complete';v='Tot ziens, Amsterdam';}
  else if(cur){k='Now · until '+fmt(cur.en);v=esc(cur.lbl);sub=nx?`Next: ${esc(nx.lbl)} · ${nx.day===cur.day?'':fday(nx.st)+' '}${fmt(nx.st)}${nx.booked?' · booked':''}`:'';}
@@ -368,9 +393,13 @@ function remState(){
  else if(p==='denied')remSay('Reminders blocked','Allow notifications for this app in your phone’s Settings.');
  else remSay('Turn on reminders','');
 }
+async function tagMe(OS){
+ const tags={trip:'ams26',mode:standalone?'home-screen':'browser'};if(who)tags.who=who;
+ await OS.User.addTags(tags);if(who){try{await OS.login('ams26-'+who.toLowerCase());}catch(e){}}
+}
 async function subscribe(OS){
  await OS.Notifications.requestPermission();
- if(OS.Notifications.permission){await OS.User.addTag('trip','ams26');try{localStorage.setItem('ams26-rem','1')}catch(e){}}
+ if(OS.Notifications.permission){await tagMe(OS);try{localStorage.setItem('ams26-rem','1')}catch(e){}}
  remState();
 }
 remBtn.addEventListener('click',async()=>{
