@@ -120,7 +120,7 @@ footer{color:var(--mute);font-size:13px;border-top:1px solid var(--line)}
 <header class="band">
   <div class="wrap">
     <h1>Amsterdam, Dec 21–23</h1>
-    <p class="sub">Christmas trip guide: 14 spots from the shared <a href="https://maps.app.goo.gl/3Fiu3vtJ3uUZCUfa8">“Amsterdam 26” Maps list</a>, with hours for Mon, Tue and Wed. Home base: Mandarin Oriental Conservatorium.</p>
+    <p class="sub">Christmas trip guide built from the shared <a href="https://maps.app.goo.gl/3Fiu3vtJ3uUZCUfa8">“Amsterdam 26” Maps list</a>, with hours for Mon, Tue and Wed. Home base: Mandarin Oriental Conservatorium.</p>
     <div class="who" id="who"></div>
     <div class="now" id="now" aria-live="polite"></div>
     <div class="wx" id="wx"></div>
@@ -218,6 +218,10 @@ const P=[
   d:'Prada’s women’s boutique on P.C. Hooftstraat. Appointments can be booked online.'},
  {n:'Chanel',cat:'shop',ar:'mq',ad:'P.C. Hooftstraat 68',la:52.3604548,lo:4.8810987,h:['≈10:00–18:00','≈10:00–18:00','≈10:00–18:00'],
   d:'Chanel’s boutique on P.C. Hooftstraat, across from Celine and Prada.'},
+ {n:'MR PORTER',cat:'eat',ar:'dam',ad:'Spuistraat 175 (W Amsterdam, top floor)',la:52.3727778,lo:4.89,h:['11:30–00:30','11:30–00:30','11:30–00:30'],ph:'+31 20 811 3399',
+  d:'Rooftop steakhouse and lounge on the top floor of the W Amsterdam, with DJ sets and views over the old centre. Smart casual. Book more than 24 hours ahead.'},
+ {n:'Max Mara',cat:'shop',ar:'mq',ad:'P.C. Hooftstraat 107-109',la:52.3596906,lo:4.8789927,h:['11:00–18:00','10:00–18:00','10:00–18:00'],ph:'+31 20 671 7742',
+  d:'Max Mara’s P.C. Hooftstraat boutique, at the hotel end of the street.'},
  {n:'Mandarin Oriental Conservatorium',cat:'stay',ar:'mq',ad:'Paulus Potterstraat 50',la:52.3585857,lo:4.8795085,h:['Hotel','Hotel','Hotel'],
   d:'Where we’re all staying. A five-star hotel in a former music conservatory, next to the Stedelijk and P.C. Hooftstraat, with a bar for a nightcap.'}
 ].map((p,i)=>({...p,id:'p'+i}));
@@ -226,7 +230,7 @@ const PLAN=[
  {d:'Mon 21 · P.C. Hooftstraat, greenhouse dinner',date:'2026-12-21',s:[
   ['14:45','Mandarin Oriental Conservatorium','Check in. DL46 lands 12:00; passport control can take 1–2 hours',45],
   ['15:30','Hermès Amsterdam','Open until 18:00, a 3-minute walk from the hotel',60],
-  ['16:30','Celine','Then Prada Donna and Chanel on the same block; shops close around 18:00',90],
+  ['16:30','Celine','Then Prada Donna, Chanel and Max Mara on the same block; shops close around 18:00',90],
   ['19:30','De Kas','Booked. About 15 min by taxi, so leave the hotel by 19:10',150],
   ['22:30','Mandarin Oriental Conservatorium','Nightcap back at the hotel',60]]},
  {d:'Tue 22 · Kusama, Dam Square, rijsttafel, lights',date:'2026-12-22',s:[
