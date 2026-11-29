@@ -39,6 +39,7 @@ header{background:var(--delft);color:#fff;padding-top:max(clamp(24px,4vw,56px),c
 .rem{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin-top:12px}.rbtn{font:600 15px Inter,sans-serif;min-height:44px;padding:0 16px;border-radius:22px;border:0;background:#fff;color:#1d3fbf;cursor:pointer}.rbtn:disabled{opacity:.7}.rbtn:focus-visible{outline:3px solid #ffd84d;outline-offset:2px}#remmsg{font-size:14px;color:#d6defb}
 .install{margin-top:10px;font-size:14px;color:#d6defb}.install b{color:#fff}
 .cal{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 20px}.cal a{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border-radius:10px;border:1px solid var(--line);text-decoration:none;font-weight:600;font-size:15px;background:var(--card)}.cal a.go{background:var(--delft);color:#fff;border-color:var(--delft)}
+.arr{margin-bottom:22px}.arr h3{font:400 30px/1.1 'Instrument Serif',Georgia,serif;margin:0 0 10px}.arow{display:grid;grid-template-columns:5.5em minmax(0,1fr) auto;gap:4px 16px;align-items:baseline;padding:10px 0;border-bottom:1px solid var(--line)}.arow .t{font-size:17px}.arow small{display:block;color:var(--mute);font-size:14px}.arow a{font-size:14px;white-space:nowrap}
 .what.past{opacity:.55}.t.cur,.what.cur strong,.what.cur button{color:var(--red)}
 h1{font:400 clamp(38px,6vw,56px)/1.05 "Instrument Serif",Georgia,serif;margin:0;text-wrap:balance}
 .sub{margin:8px 0 0;color:#d6defb;font-size:16px}
@@ -128,6 +129,7 @@ footer{color:var(--mute);font-size:13px;border-top:1px solid var(--line)}
   </section>
 
   <section id="plan" hidden>
+    <div class="arr"><h3>Mon 21 arrivals</h3><div id="arrivals"></div><p class="status">Schiphol to the Mandarin is about 25–35 min by taxi. Send VV your flight to be added.</p></div>
     <div class="cal"><a class="go" id="cal-book" href="bookings.ics">Add bookings to calendar</a><a id="cal-plan" href="plan.ics">Add full plan</a></div>
     <p class="status">A suggested order that keeps each day in one part of town, starting from the Mandarin. Tap a name to see its card. Booked items are fixed; the rest are suggestions.</p>
     <div id="days"></div>
@@ -195,6 +197,8 @@ const PLAN=[
   ['11:00','Mandarin Oriental Conservatorium','Free morning; any shopping still left',120],
   ['18:30','The Pantry','Dutch classics near Leidseplein',90],
   ['21:30','Door 74','Text in the afternoon to book',120]]}];
+const ARRIVALS=[
+ {who:'VV & Lydia',flt:'DL46',from:'New York JFK',land:'05:55',note:'Overnight from JFK; lands Mon morning. Time is Delta’s winter schedule',track:'https://www.flightradar24.com/data/flights/dl46'}];
 /* Amsterdam is UTC+1 in December */
 const EVENTS=PLAN.flatMap(day=>day.s.map(([t,n,why,dur])=>{const st=new Date(day.date+'T'+t+':00+01:00');
  return {n,lbl:({'Celine':'Shopping on P.C. Hooftstraat','Stedelijk Museum':'Kusama at the Stedelijk','Prada at De Bijenkorf':'Shopping at De Bijenkorf','Mandarin Oriental Conservatorium':'Mandarin Oriental','Light Festival':'Amsterdam Light Festival'})[n]||n,why,st,en:new Date(st.getTime()+dur*60000),booked:/^Booked/.test(why),day:day.d.split(' · ')[0]};}));
@@ -239,6 +243,8 @@ const tp=document.getElementById('tab-places'),tl=document.getElementById('tab-p
 function showTab(t){const pl=t==='places';tp.setAttribute('aria-selected',pl);tl.setAttribute('aria-selected',!pl);
  document.getElementById('places').hidden=!pl;document.getElementById('plan').hidden=pl;}
 tp.onclick=()=>showTab('places');tl.onclick=()=>showTab('plan');
+document.getElementById('arrivals').innerHTML=ARRIVALS.map(a=>{const[h,m]=a.land.split(':').map(Number),hotel=new Date(Date.UTC(2026,11,21,h-1,m+75));
+ return `<div class="arow"><div class="t">${esc(a.land)}</div><div><strong>${esc(a.who)}</strong> · ${esc(a.flt)} from ${esc(a.from)}<small>${esc(a.note)}. At the hotel around ${fmt(hotel)}.</small></div><a href="${esc(a.track)}">Flight status</a></div>`;}).join('');
 document.getElementById('days').innerHTML=PLAN.map(day=>`<div class="day"><h3>${esc(day.d)}</h3>${day.s.map(([t,n,why])=>{
  const p=P.find(x=>x.n===n);
  const ev=EVENTS.find(e=>e.n===n&&e.day===day.d.split(' · ')[0]&&fmt(e.st)===t);const cls=ev?(ev.en<new Date()?' past':(ev.st<=new Date()?' cur':'')):'';
