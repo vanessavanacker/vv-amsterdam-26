@@ -54,6 +54,7 @@ header{background:var(--delft);color:#fff;padding-top:max(clamp(24px,4vw,56px),c
 .idea h4{margin:0;font:400 22px/1.15 'Instrument Serif',Georgia,serif}.idea p{margin:0;font-size:15px;grid-column:1/-1}.idea .by{font-size:13px;color:var(--mute);grid-column:1/-1}
 .heart{font:600 15px Inter,sans-serif;min-height:40px;min-width:56px;border-radius:20px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}.heart.on{background:var(--red);border-color:var(--red);color:#fff}
 .iact{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px;font-size:14px}.iact a,.iact button{display:inline-flex;align-items:center;min-height:36px;padding:0 12px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);text-decoration:none;font:500 14px Inter,sans-serif;cursor:pointer}
+.iact select{min-height:36px;padding:0 8px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:500 14px Inter,sans-serif}
 .inplan{display:inline-block;font:600 12px Inter,sans-serif;color:#fff;background:#1f8a5b;border-radius:6px;padding:2px 7px;vertical-align:4px;margin-left:4px}
 details.hid summary{cursor:pointer;color:var(--mute);font-size:14px;min-height:40px}
 .what.past{opacity:.55}.t.cur,.what.cur strong,.what.cur button{color:var(--red)}
@@ -175,6 +176,7 @@ footer{color:var(--mute);font-size:13px;border-top:1px solid var(--line)}
         <label>Type<select id="i-type"><option value="eat">Eat</option><option value="drink">Drink</option><option value="see">See</option><option value="shop">Shop</option><option value="do" selected>Do</option></select></label>
         <label>Which day?<select id="i-day"><option value="any">Any day</option><option value="mon">Mon 21</option><option value="tue">Tue 22</option><option value="wed">Wed 23</option></select></label>
       </div>
+      <label>Time of day<select id="i-slot"><option value="any">Any time</option><option value="morning">Morning</option><option value="lunch">Lunch</option><option value="afternoon">Afternoon</option><option value="dinner">Dinner</option></select></label>
       <label>Google Maps link or address (optional)<input id="i-place" maxlength="300" inputmode="url"></label>
       <label>Why? (optional)<textarea id="i-note" maxlength="300"></textarea></label>
       <button type="submit">Add idea</button>
@@ -275,7 +277,7 @@ let cat='all',area=null,hl=null;
 let GEO={};try{GEO=JSON.parse(localStorage.getItem('ams26-geo')||'{}')||{};}catch(e){}
 function plannedIdeas(){try{return Object.entries(IDEAS||{}).filter(([,v])=>v&&v.title&&v.status==='plan').map(([k,v])=>{
  const id='i-'+k.replace(/[^A-Za-z0-9_-]/g,''),g=GEO[k];
- return {id,key:k,idea:true,n:v.title,cat:(v.type&&CAT[v.type]&&v.type!=='stay')?v.type:'do',ad:v.place||'',place:v.place||'',by:v.by,day:v.day||'any',
+ return {id,key:k,idea:true,n:v.title,cat:(v.type&&CAT[v.type]&&v.type!=='stay')?v.type:'do',ad:v.place||'',place:v.place||'',by:v.by,day:v.day||'any',slot:v.slot||'any',
   d:(v.note?v.note+' ':'')+'Suggested by '+v.by+'.',la:g?g[0]:null,lo:g?g[1]:null};});}catch(e){return [];}}
 function allPlaces(){return [...P,...plannedIdeas()];}
 const ideaLink=p=>/^https:\/\//i.test(p.place)?p.place:'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(p.n+(p.place?', '+p.place:'')+', Amsterdam');
@@ -331,12 +333,14 @@ document.getElementById('jgrid').innerHTML=JELLY.map(j=>{const gm='https://www.g
  ${j.h?`<div class="hrs">${['Mon 21','Tue 22','Wed 23'].map((d,i)=>`<div><b>${d}</b><span>${esc(j.h[i])}</span></div>`).join('')}</div>`:''}
  <div class="act"><a class="go" href="${gm}">Directions</a>${j.ph?`<a href="tel:${esc(j.ph.replace(/\s/g,''))}">${esc(j.ph)}</a>`:''}</div></article>`;}).join('');
 document.getElementById('onward').innerHTML=ONWARD.map(o=>o.items.map(it=>`<div class="arow"><div class="t">${esc(it.d)}<br>${esc(it.at.slice(11))}</div><div><strong>${esc(o.who)}</strong> · ${esc(it.lbl)}<small>${esc(it.txt)}.</small></div>${it.track?`<a href="${esc(it.track)}">Flight status</a>`:'<span></span>'}</div>`).join('')).join('');
-function drawPlan(){const IP=plannedIdeas(),dayKey=['mon','tue','wed'],ideaRow=x=>`<div class="t">Idea</div><div class="what"><button data-go="${x.id}">${esc(x.n)}</button><small>From Ideas · suggested by ${esc(x.by)}</small></div>`;
-document.getElementById('days').innerHTML=PLAN.map((day,di)=>`<div class="day"><h3>${esc(day.d)}</h3>${day.s.map(([t,n,why])=>{
+function drawPlan(){const IP=plannedIdeas(),dayKey=['mon','tue','wed'],SL={morning:['Morning',600],lunch:['Lunch',750],afternoon:['Afternoon',900],dinner:['Dinner',1140],any:['Idea',9999]},
+ ideaRow=x=>`<div class="t">${(SL[x.slot]||SL.any)[0]}</div><div class="what"><button data-go="${x.id}">${esc(x.n)}</button><small>From Ideas · suggested by ${esc(x.by)}</small></div>`,
+ mins=t=>{const[h,m]=t.split(':').map(Number);return h*60+m;};
+document.getElementById('days').innerHTML=PLAN.map((day,di)=>`<div class="day"><h3>${esc(day.d)}</h3>${[...day.s.map(r=>({m:mins(r[0]),r})),...IP.filter(x=>x.day===dayKey[di]).map(x=>({m:(SL[x.slot]||SL.any)[1]+0.5,x}))].sort((a,b)=>a.m-b.m).map(o=>{if(o.x)return ideaRow(o.x);const[t,n,why]=o.r;
  const p=P.find(x=>x.n===n);
  const ev=EVENTS.find(e=>e.n===n&&e.day===day.d.split(' · ')[0]&&fmt(e.st)===t);const cls=ev?(ev.en<new Date()?' past':(ev.st<=new Date()?' cur':'')):'';
- return `<div class="t${cls}">${t}</div><div class="what${cls}">${p?`<button data-go="${p.id}">${esc(n)}</button>`:`<strong>${esc(n)}</strong>`}<small>${esc(why)}</small></div>`;}).join('')}${IP.filter(x=>x.day===dayKey[di]).map(ideaRow).join('')}</div>`).join('')
- +(IP.some(x=>x.day==='any')?`<div class="day"><h3>Ideas to fit in</h3>${IP.filter(x=>x.day==='any').map(ideaRow).join('')}</div>`:'');}
+ return `<div class="t${cls}">${t}</div><div class="what${cls}">${p?`<button data-go="${p.id}">${esc(n)}</button>`:`<strong>${esc(n)}</strong>`}<small>${esc(why)}</small></div>`;}).join('')}</div>`).join('')
+ +(IP.some(x=>x.day==='any')?`<div class="day"><h3>Ideas to fit in</h3>${IP.filter(x=>x.day==='any').sort((a,b)=>(SL[a.slot]||SL.any)[1]-(SL[b.slot]||SL.any)[1]).map(ideaRow).join('')}</div>`:'');}
 drawPlan();
 document.getElementById('days').addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(!b)return;
  cat='all';area=null;hl=b.dataset.go;showTab('places');render();
@@ -499,7 +503,7 @@ whoDraw();
 const DB='https://ams26-e1b74-default-rtdb.europe-west1.firebasedatabase.app';
 let IDEAS={},ideasOK=false;
 try{IDEAS=JSON.parse(localStorage.getItem('ams26-ideas')||'{}')||{};}catch(e){}
-const TYPES={eat:'Eat',drink:'Drink',see:'See',shop:'Shop',do:'Do'},DAYS={any:'Any day',mon:'Mon 21',tue:'Tue 22',wed:'Wed 23'};
+const TYPES={eat:'Eat',drink:'Drink',see:'See',shop:'Shop',do:'Do'},DAYS={any:'Any day',mon:'Mon 21',tue:'Tue 22',wed:'Wed 23'},SLOTS={any:'Any time',morning:'Morning',lunch:'Lunch',afternoon:'Afternoon',dinner:'Dinner'};
 const CC={...Object.fromEntries(Object.entries(CAT).map(([k,v])=>[k,v.c])),do:'#0f8ca0'};
 const placeLink=p=>/^https:\/\//i.test(p)?p:'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(p+', Amsterdam');
 function ideasDraw(){
@@ -510,9 +514,9 @@ function ideasDraw(){
  const item=x=>{const mine=!!(who&&x.likes&&x.likes[who]);
   return `<div class="idea"><h4>${esc(x.title)}${x.status==='plan'?' <span class="inplan">In the plan</span>':''}</h4>
   <button class="heart${mine?' on':''}" data-like="${esc(x.id)}" aria-pressed="${mine}" aria-label="Like">♥ ${x.n}</button>
-  <div class="by"><span class="dot" style="background:${CC[x.type]||'#888'}"></span>${esc(TYPES[x.type]||'')} · ${esc(DAYS[x.day]||'Any day')} · from ${esc(x.by)}${x.n?` · liked by ${esc(Object.keys(x.likes).join(', '))}`:''}</div>
+  <div class="by"><span class="dot" style="background:${CC[x.type]||'#888'}"></span>${esc(TYPES[x.type]||'')} · ${esc(DAYS[x.day]||'Any day')}${x.slot&&x.slot!=='any'?' · '+esc(SLOTS[x.slot]||''):''} · from ${esc(x.by)}${x.n?` · liked by ${esc(Object.keys(x.likes).join(', '))}`:''}</div>
   ${x.note?`<p>${esc(x.note)}</p>`:''}
-  <div class="iact">${x.place?`<a href="${esc(placeLink(x.place))}">Map</a>`:''}${who==='VV'?(x.status==='hidden'?`<button data-st="new" data-id="${esc(x.id)}">Restore</button>`:`${x.status==='plan'?`<button data-st="new" data-id="${esc(x.id)}">Not in plan</button>`:`<button data-st="plan" data-id="${esc(x.id)}">Add to plan</button>`}<button data-st="hidden" data-id="${esc(x.id)}">Hide</button>`):''}</div></div>`;};
+  <div class="iact">${x.place?`<a href="${esc(placeLink(x.place))}">Map</a>`:''}${who==='VV'?(x.status==='hidden'?`<button data-st="new" data-id="${esc(x.id)}">Restore</button>`:`${x.status==='plan'?`<button data-st="new" data-id="${esc(x.id)}">Not in plan</button>`:`<button data-st="plan" data-id="${esc(x.id)}">Add to plan</button>`}<button data-st="hidden" data-id="${esc(x.id)}">Hide</button><select class="islot" data-slot="${esc(x.id)}" aria-label="Time of day">${Object.entries(SLOTS).map(([k,v])=>`<option value="${k}"${(x.slot||'any')===k?' selected':''}>${v}</option>`).join('')}</select>`):''}</div></div>`;};
  document.getElementById('ilist').innerHTML=(vis.length?vis.map(item).join(''):`<p class="status">${ideasOK?'No ideas yet. Add the first one.':'Couldn’t load ideas. Check your connection.'}</p>`)
   +(who==='VV'&&hid.length?`<details class="hid"><summary>Hidden (${hid.length})</summary>${hid.map(item).join('')}</details>`:'');
 }
@@ -528,10 +532,10 @@ document.getElementById('ifrm').addEventListener('submit',async e=>{e.preventDef
  if(!who){m.textContent='Pick your name at the top first.';return;}
  if(!title){m.textContent='Add what it is.';document.getElementById('i-title').focus();return;}
  const btn=e.target.querySelector('button[type=submit]');btn.disabled=true;m.textContent='Adding…';
- const rec={by:who,title,type:document.getElementById('i-type').value,day:document.getElementById('i-day').value,ts:{'.sv':'timestamp'}};
+ const rec={by:who,title,type:document.getElementById('i-type').value,day:document.getElementById('i-day').value,slot:document.getElementById('i-slot').value,ts:{'.sv':'timestamp'}};
  const place=document.getElementById('i-place').value.trim(),note=document.getElementById('i-note').value.trim();
  if(place)rec.place=place.slice(0,300);if(note)rec.note=note.slice(0,300);
- try{await dbWrite('/suggestions','POST',rec);e.target.reset();document.getElementById('i-type').value='do';m.textContent='Added. Thanks!';await ideasLoad();}
+ try{await dbWrite('/suggestions','POST',rec);e.target.reset();document.getElementById('i-type').value='do';document.getElementById('i-slot').value='any';m.textContent='Added. Thanks!';await ideasLoad();}
  catch(err){m.textContent='Couldn’t add it. Check your connection and try again.';}
  btn.disabled=false;
 });
@@ -543,6 +547,9 @@ document.getElementById('ilist').addEventListener('click',async e=>{
   else if(st){await dbWrite(`/suggestions/${encodeURIComponent(st.dataset.id)}/status`,'PUT',st.dataset.st);await ideasLoad();}
  }catch(err){document.getElementById('imsg').textContent='Couldn’t save that. Try again.';}
 });
+document.getElementById('ilist').addEventListener('change',async e=>{const sel=e.target.closest('[data-slot]');if(!sel)return;
+ try{await dbWrite(`/suggestions/${encodeURIComponent(sel.dataset.slot)}/slot`,'PUT',sel.value);await ideasLoad();}
+ catch(err){document.getElementById('imsg').textContent='Couldn’t save the time. Try again.';}});
 function alertWho(){window.scrollTo({top:0,behavior:'smooth'});whoDraw(true);}
 ideasDraw();ideasLoad();
 try{const es=new EventSource(DB+'/suggestions.json');let tmo;es.addEventListener('put',()=>{clearTimeout(tmo);tmo=setTimeout(ideasLoad,300);});es.addEventListener('patch',()=>{clearTimeout(tmo);tmo=setTimeout(ideasLoad,300);});}catch(e){}

@@ -13,6 +13,10 @@
         "day":   { ".validate": "newData.isString() && newData.val().matches(/^(any|mon|tue|wed)$/)" },
         "place": { ".validate": "newData.isString() && newData.val().length <= 300" },
         "note":  { ".validate": "newData.isString() && newData.val().length <= 300" },
+        "slot": {
+          ".write": "data.parent().exists()",
+          ".validate": "newData.isString() && newData.val().matches(/^(any|morning|lunch|afternoon|dinner)$/)"
+        },
         "ts":    { ".validate": "newData.val() === now" },
         "status": {
           ".write": "data.parent().exists()",
