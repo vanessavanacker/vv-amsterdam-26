@@ -275,7 +275,7 @@ let cat='all',area=null,hl=null;
 /* chips */
 /* Ideas marked "Add to plan" become places, pins and plan rows */
 let GEO={};try{GEO=JSON.parse(localStorage.getItem('ams26-geo')||'{}')||{};}catch(e){}
-function plannedIdeas(){try{return Object.entries(IDEAS||{}).filter(([,v])=>v&&v.title&&v.status==='plan').map(([k,v])=>{
+function plannedIdeas(){try{const seen=[];return Object.entries(IDEAS||{}).filter(([,v])=>v&&v.title&&v.status==='plan').filter(([,v])=>{if(typeof sameName==='function'&&seen.some(t=>sameName(t,v.title)))return false;seen.push(v.title);return true;}).map(([k,v])=>{
  const id='i-'+k.replace(/[^A-Za-z0-9_-]/g,''),g=GEO[k];
  return {id,key:k,idea:true,n:v.title,cat:(v.type&&CAT[v.type]&&v.type!=='stay')?v.type:'do',ad:v.place||'',place:v.place||'',by:v.by,day:v.day||'any',slot:v.slot||'any',
   d:(v.note?v.note+' ':'')+'Suggested by '+v.by+'.',la:g?g[0]:null,lo:g?g[1]:null};});}catch(e){return [];}}
@@ -507,15 +507,26 @@ try{IDEAS=JSON.parse(localStorage.getItem('ams26-ideas')||'{}')||{};}catch(e){}
 const TYPES={eat:'Eat',drink:'Drink',see:'See',shop:'Shop',do:'Do'},DAYS={any:'Any day',mon:'Mon 21',tue:'Tue 22',wed:'Wed 23'},SLOTS={any:'Any time',morning:'Morning',lunch:'Lunch',afternoon:'Afternoon',dinner:'Dinner',late:'After dinner'};
 const CC={...Object.fromEntries(Object.entries(CAT).map(([k,v])=>[k,v.c])),do:'#0f8ca0'};
 const placeLink=p=>/^https:\/\//i.test(p)?p:'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(p+', Amsterdam');
+/* Duplicate detection: same place, different spelling */
+const STOPW=new Set(['the','de','het','een','a','an','and','restaurant','cafe','eetcafe','bar','amsterdam','store','shop','boutique']);
+function nkey(t){return String(t||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/&/g,' ').replace(/[^a-z0-9 ]/g,' ').split(/\s+/).filter(w=>w&&!STOPW.has(w)).join('');}
+function lev(a,b){const d=Array.from({length:b.length+1},(_,i)=>i);for(let i=1;i<=a.length;i++){let p=d[0];d[0]=i;for(let j=1;j<=b.length;j++){const t=d[j];d[j]=Math.min(d[j]+1,d[j-1]+1,p+(a[i-1]===b[j-1]?0:1));p=t;}}return d[b.length];}
+function sameName(a,b){const x=nkey(a),y=nkey(b);if(!x||!y)return false;if(x===y)return true;
+ const s=x.length<y.length?x:y,l=x.length<y.length?y:x;if(s.length>=5&&l.includes(s))return true;
+ return s.length>=6&&lev(x,y)<=(l.length>10?2:1);}
+function groupIdeas(list){const groups=[];for(const x of list.slice().sort((a,b)=>(b.status==='plan')-(a.status==='plan')||(a.ts||0)-(b.ts||0))){
+ const g=groups.find(g=>sameName(g[0].title,x.title));if(g)g.push(x);else groups.push([x]);}return groups;}
 function ideasDraw(){
  const iw=document.getElementById('iwho');iw.textContent=who?`Posting as ${who}`:'Pick your name at the top of the app first.';
  const all=Object.entries(IDEAS||{}).filter(([,v])=>v&&v.title).map(([id,v])=>({id,...v,n:v.likes?Object.keys(v.likes).length:0}));
- const vis=all.filter(x=>x.status!=='hidden').sort((a,b)=>b.n-a.n||(b.ts||0)-(a.ts||0)),hid=all.filter(x=>x.status==='hidden');
+ const vis=groupIdeas(all.filter(x=>x.status!=='hidden')).map(g=>{const likes=Object.assign({},...g.map(x=>x.likes||{}));
+   return {...g[0],likes,n:Object.keys(likes).length,also:[...new Set(g.slice(1).map(x=>x.by).filter(b=>b!==g[0].by))],dups:g.slice(1).map(x=>x.id)};})
+   .sort((a,b)=>b.n-a.n||(b.ts||0)-(a.ts||0)),hid=all.filter(x=>x.status==='hidden');
  document.getElementById('ideas-n').textContent=vis.length?'('+vis.length+')':'';
  const item=x=>{const mine=!!(who&&x.likes&&x.likes[who]);
   return `<div class="idea"><h4>${esc(x.title)}${x.status==='plan'?' <span class="inplan">In the plan</span>':''}</h4>
   <button class="heart${mine?' on':''}" data-like="${esc(x.id)}" aria-pressed="${mine}" aria-label="Like">♥ ${x.n}</button>
-  <div class="by"><span class="dot" style="background:${CC[x.type]||'#888'}"></span>${esc(TYPES[x.type]||'')} · ${esc(DAYS[x.day]||'Any day')}${x.slot&&x.slot!=='any'?' · '+esc(SLOTS[x.slot]||''):''} · from ${esc(x.by)}${x.n?` · liked by ${esc(Object.keys(x.likes).join(', '))}`:''}</div>
+  <div class="by"><span class="dot" style="background:${CC[x.type]||'#888'}"></span>${esc(TYPES[x.type]||'')} · ${esc(DAYS[x.day]||'Any day')}${x.slot&&x.slot!=='any'?' · '+esc(SLOTS[x.slot]||''):''} · from ${esc(x.by)}${x.also&&x.also.length?' (also '+esc(x.also.join(', '))+')':''}${x.n?` · liked by ${esc(Object.keys(x.likes).join(', '))}`:''}</div>
   ${x.note?`<p>${esc(x.note)}</p>`:''}
   <div class="iact">${x.place?`<a href="${esc(placeLink(x.place))}">Map</a>`:''}${who==='VV'?(x.status==='hidden'?`<button data-st="new" data-id="${esc(x.id)}">Restore</button>`:`${x.status==='plan'?`<button data-st="new" data-id="${esc(x.id)}">Not in plan</button>`:`<button data-st="plan" data-id="${esc(x.id)}">Add to plan</button>`}<button data-st="hidden" data-id="${esc(x.id)}">Hide</button><select class="islot" data-slot="${esc(x.id)}" aria-label="Time of day">${Object.entries(SLOTS).map(([k,v])=>`<option value="${k}"${(x.slot||'any')===k?' selected':''}>${v}</option>`).join('')}</select>`):''}</div></div>`;};
  document.getElementById('ilist').innerHTML=(vis.length?vis.map(item).join(''):`<p class="status">${ideasOK?'No ideas yet. Add the first one.':'Couldn’t load ideas. Check your connection.'}</p>`)
@@ -532,6 +543,14 @@ document.getElementById('ifrm').addEventListener('submit',async e=>{e.preventDef
  const m=document.getElementById('imsg'),title=document.getElementById('i-title').value.trim();
  if(!who){m.textContent='Pick your name at the top first.';return;}
  if(!title){m.textContent='Add what it is.';document.getElementById('i-title').focus();return;}
+ const inGuide=P.find(x=>sameName(x.n,title));
+ if(inGuide){m.textContent=`${inGuide.n} is already in the guide${inGuide.bk?' ('+inGuide.bk+')':''}, so it wasn't added again.`;return;}
+ const dup=Object.entries(IDEAS||{}).find(([,v])=>v&&v.title&&sameName(v.title,title));
+ if(dup){const [k,v]=dup;
+  if(v.status==='hidden'){m.textContent=`“${v.title}” was suggested before and hidden. VV can restore it from Hidden.`;return;}
+  if(!(v.likes&&v.likes[who])){try{await dbWrite(`/suggestions/${encodeURIComponent(k)}/likes/${encodeURIComponent(who)}`,'PUT',true);}catch(err){}}
+  e.target.reset();document.getElementById('i-type').value='do';document.getElementById('i-slot').value='any';
+  m.textContent=`${v.by} already suggested “${v.title}”, so your ♥ was added to it instead.`;await ideasLoad();return;}
  const btn=e.target.querySelector('button[type=submit]');btn.disabled=true;m.textContent='Adding…';
  const rec={by:who,title,type:document.getElementById('i-type').value,day:document.getElementById('i-day').value,slot:document.getElementById('i-slot').value,ts:{'.sv':'timestamp'}};
  const place=document.getElementById('i-place').value.trim(),note=document.getElementById('i-note').value.trim();
