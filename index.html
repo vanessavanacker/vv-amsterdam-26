@@ -188,7 +188,7 @@ footer{color:var(--mute);font-size:13px;border-top:1px solid var(--line)}
 
 <script>
 {
-const CAT={eat:{n:'Eat',c:'#e0383e'},drink:{n:'Drink',c:'#9a52c9'},see:{n:'See',c:'#0f8ca0'},shop:{n:'Shop',c:'#d39410'},stay:{n:'Hotel',c:'#4f74ff'}};
+const CAT={eat:{n:'Eat',c:'#e0383e'},drink:{n:'Drink',c:'#9a52c9'},see:{n:'See',c:'#0f8ca0'},shop:{n:'Shop',c:'#d39410'},stay:{n:'Hotel',c:'#4f74ff'},do:{n:'Do',c:'#2a9d8f'}};
 const AREAS={
  mq:{n:'Museum Quarter',dx:-14,dy:20,a:'end'},
  lp:{n:'Leidseplein',dx:-12,dy:-14,a:'end'},
@@ -271,13 +271,28 @@ const gmap=p=>'https://www.google.com/maps/search/?api=1&query='+encodeURICompon
 let cat='all',area=null,hl=null;
 
 /* chips */
+/* Ideas marked "Add to plan" become places, pins and plan rows */
+let GEO={};try{GEO=JSON.parse(localStorage.getItem('ams26-geo')||'{}')||{};}catch(e){}
+function plannedIdeas(){try{return Object.entries(IDEAS||{}).filter(([,v])=>v&&v.title&&v.status==='plan').map(([k,v])=>{
+ const id='i-'+k.replace(/[^A-Za-z0-9_-]/g,''),g=GEO[k];
+ return {id,key:k,idea:true,n:v.title,cat:(v.type&&CAT[v.type]&&v.type!=='stay')?v.type:'do',ad:v.place||'',place:v.place||'',by:v.by,day:v.day||'any',
+  d:(v.note?v.note+' ':'')+'Suggested by '+v.by+'.',la:g?g[0]:null,lo:g?g[1]:null};});}catch(e){return [];}}
+function allPlaces(){return [...P,...plannedIdeas()];}
+const ideaLink=p=>/^https:\/\//i.test(p.place)?p.place:'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(p.n+(p.place?', '+p.place:'')+', Amsterdam');
 const chips=document.getElementById('chips');
-chips.innerHTML=[['all','All '+P.length]].concat(Object.entries(CAT).map(([k,v])=>[k,v.n+' '+P.filter(p=>p.cat===k).length]))
- .map(([k,l])=>`<button class="chip" data-c="${k}" aria-pressed="${k==='all'}">${esc(l)}</button>`).join('');
+function drawChips(){const A=allPlaces();
+ chips.innerHTML=[['all','All '+A.length]].concat(Object.entries(CAT).filter(([k])=>A.some(p=>p.cat===k)).map(([k,v])=>[k,v.n+' '+A.filter(p=>p.cat===k).length]))
+  .map(([k,l])=>`<button class="chip" data-c="${k}" aria-pressed="${k===cat}">${esc(l)}</button>`).join('');}
+drawChips();
 chips.addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;cat=b.dataset.c;area=null;showTab('places');render();});
 
 function card(p){
  const c=CAT[p.cat];
+ if(p.idea)return `<article class="card${hl===p.id?' hl':''}" id="${p.id}">
+  <div class="top"><h3>${esc(p.n)} <span class="bk" style="background:#2a9d8f">From Ideas</span></h3><span class="meta"><span class="dot" style="background:${c.c}"></span>${c.n}</span></div>
+  <p class="meta" style="white-space:normal">${esc({any:'Any day',mon:'Mon 21',tue:'Tue 22',wed:'Wed 23'}[p.day]||'Any day')}${p.place&&!/^https?:/i.test(p.place)?' · '+esc(p.place):''}</p>
+  <p>${esc(p.d)}</p>
+  <div class="act"><a class="go" href="${esc(ideaLink(p))}">Directions</a></div></article>`;
  const hrs=['Mon 21','Tue 22','Wed 23'].map((d,i)=>`<div><b>${d}</b><span class="${p.h[i]==='Closed'?'x':''}">${esc(p.h[i])}</span></div>`).join('');
  const ph=p.ph?`<a href="tel:${esc(p.ph.replace(/\s/g,''))}">${esc(p.ph)}</a>`:'';
  return `<article class="card${hl===p.id?' hl':''}" id="${p.id}">
@@ -289,8 +304,8 @@ function card(p){
   <div class="act"><a class="go" href="${gmap(p)}">Directions</a>${ph}</div></article>`;
 }
 function render(){
- for(const b of chips.children)b.setAttribute('aria-pressed',b.dataset.c===cat&&!area);
- const list=P.filter(p=>(cat==='all'||p.cat===cat)&&(!area||p.ar===area)).sort((a,b)=>(!!b.bkAt-!!a.bkAt)||(a.bkAt&&b.bkAt?a.bkAt.localeCompare(b.bkAt):0)||a.n.localeCompare(b.n,'en',{sensitivity:'base'}));
+ drawChips();for(const b of chips.children)b.setAttribute('aria-pressed',b.dataset.c===cat&&!area);
+ const list=allPlaces().filter(p=>(cat==='all'||p.cat===cat)&&(!area||p.ar===area)).sort((a,b)=>(!!b.bkAt-!!a.bkAt)||(a.bkAt&&b.bkAt?a.bkAt.localeCompare(b.bkAt):0)||a.n.localeCompare(b.n,'en',{sensitivity:'base'}));
  document.getElementById('grid').innerHTML=list.map(card).join('');
  const st=document.getElementById('status');
  st.innerHTML=area?`Showing ${list.length} in ${esc(AREAS[area].n)} · <button id="clr">Show all</button>`:'';
@@ -316,10 +331,13 @@ document.getElementById('jgrid').innerHTML=JELLY.map(j=>{const gm='https://www.g
  ${j.h?`<div class="hrs">${['Mon 21','Tue 22','Wed 23'].map((d,i)=>`<div><b>${d}</b><span>${esc(j.h[i])}</span></div>`).join('')}</div>`:''}
  <div class="act"><a class="go" href="${gm}">Directions</a>${j.ph?`<a href="tel:${esc(j.ph.replace(/\s/g,''))}">${esc(j.ph)}</a>`:''}</div></article>`;}).join('');
 document.getElementById('onward').innerHTML=ONWARD.map(o=>o.items.map(it=>`<div class="arow"><div class="t">${esc(it.d)}<br>${esc(it.at.slice(11))}</div><div><strong>${esc(o.who)}</strong> · ${esc(it.lbl)}<small>${esc(it.txt)}.</small></div>${it.track?`<a href="${esc(it.track)}">Flight status</a>`:'<span></span>'}</div>`).join('')).join('');
-document.getElementById('days').innerHTML=PLAN.map(day=>`<div class="day"><h3>${esc(day.d)}</h3>${day.s.map(([t,n,why])=>{
+function drawPlan(){const IP=plannedIdeas(),dayKey=['mon','tue','wed'],ideaRow=x=>`<div class="t">Idea</div><div class="what"><button data-go="${x.id}">${esc(x.n)}</button><small>From Ideas · suggested by ${esc(x.by)}</small></div>`;
+document.getElementById('days').innerHTML=PLAN.map((day,di)=>`<div class="day"><h3>${esc(day.d)}</h3>${day.s.map(([t,n,why])=>{
  const p=P.find(x=>x.n===n);
  const ev=EVENTS.find(e=>e.n===n&&e.day===day.d.split(' · ')[0]&&fmt(e.st)===t);const cls=ev?(ev.en<new Date()?' past':(ev.st<=new Date()?' cur':'')):'';
- return `<div class="t${cls}">${t}</div><div class="what${cls}">${p?`<button data-go="${p.id}">${esc(n)}</button>`:`<strong>${esc(n)}</strong>`}<small>${esc(why)}</small></div>`;}).join('')}</div>`).join('');
+ return `<div class="t${cls}">${t}</div><div class="what${cls}">${p?`<button data-go="${p.id}">${esc(n)}</button>`:`<strong>${esc(n)}</strong>`}<small>${esc(why)}</small></div>`;}).join('')}${IP.filter(x=>x.day===dayKey[di]).map(ideaRow).join('')}</div>`).join('')
+ +(IP.some(x=>x.day==='any')?`<div class="day"><h3>Ideas to fit in</h3>${IP.filter(x=>x.day==='any').map(ideaRow).join('')}</div>`:'');}
+drawPlan();
 document.getElementById('days').addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(!b)return;
  cat='all';area=null;hl=b.dataset.go;showTab('places');render();
  const el=document.getElementById(hl);if(el)el.scrollIntoView({behavior:'smooth',block:'center'});});
@@ -373,7 +391,7 @@ function todayIdx(){const d=new Date().toLocaleDateString('en-CA',{timeZone:TZ})
 function popupHtml(p){const i=todayIdx(),day=['Mon 21','Tue 22','Wed 23'][i];
  return `<h4>${esc(p.n)}</h4><p>${esc(CAT[p.cat].n)} · ${esc(p.ad)}</p>${p.cat==='stay'?'<p>Our hotel</p>':`<p>${day}: ${esc(p.h[i])}${p.bk?' · '+esc(p.bk):''}</p>`}
  <div class="pact"><a class="go" href="${gmap(p)}" target="_blank" rel="noopener">Directions</a><button data-card="${p.id}">Details</button></div>`;}
-function lmapSync(){if(!LMAP)return;for(const p of P){const m=MK[p.id],on=cat==='all'||p.cat===cat;if(on&&!LMAP.hasLayer(m))m.addTo(LMAP);if(!on&&LMAP.hasLayer(m))m.remove();}}
+function lmapSync(){if(!LMAP)return;for(const p of P){const m=MK[p.id],on=cat==='all'||p.cat===cat;if(on&&!LMAP.hasLayer(m))m.addTo(LMAP);if(!on&&LMAP.hasLayer(m))m.remove();}ideaPins();}
 function initLeaflet(){
  const el=document.getElementById('lmap');el.hidden=false;svg.style.display='none';
  document.getElementById('legend').textContent='Tap a pin for today’s hours and directions. Pinch to zoom.';
@@ -407,7 +425,30 @@ const GKEY='AIzaSyAZfGubpUjkUSkBxRxzoQj8h8toPn9n6sw';
 let GMAP=null;const GM={};let GIW=null,gFallen=false;
 function gFallback(){if(gFallen)return;gFallen=true;GMAP=null;const g=document.getElementById('gmap');g.hidden=true;g.innerHTML='';loadLeaflet();}
 window.gm_authFailure=gFallback;
-function gmapSync(){if(!GMAP)return;for(const p of P)GM[p.id].setVisible(cat==='all'||p.cat===cat);}
+function gmapSync(){if(!GMAP)return;for(const p of P)GM[p.id].setVisible(cat==='all'||p.cat===cat);ideaPins();}
+const IPIN={},GEOFAIL={};let geoBusy=false;
+function ideaPopup(p){return `<h4>${esc(p.n)}</h4><p>From Ideas · ${esc(CAT[p.cat].n)} · suggested by ${esc(p.by)}</p><div class="pact"><a class="go" href="${esc(ideaLink(p))}" target="_blank" rel="noopener">Directions</a><button data-card="${p.id}">Details</button></div>`;}
+function ideaPins(){
+ const IP=plannedIdeas(),keep=new Set(IP.map(x=>x.id));
+ for(const id in IPIN)if(!keep.has(id)){const m=IPIN[id];if(m.setMap)m.setMap(null);else if(m.remove)m.remove();delete IPIN[id];}
+ for(const p of IP){const on=cat==='all'||p.cat===cat;
+  if(p.la==null){geocodeIdea(p);continue;}
+  let m=IPIN[p.id];
+  if(!m){if(GMAP){m=new google.maps.Marker({position:{lat:p.la,lng:p.lo},map:GMAP,title:p.n,icon:{path:google.maps.SymbolPath.CIRCLE,scale:9,fillColor:CAT[p.cat].c,fillOpacity:1,strokeColor:'#fff',strokeWeight:2.5}});
+     m.addListener('click',()=>{GIW.setContent('<div class="gpop">'+ideaPopup(p)+'</div>');GIW.open({map:GMAP,anchor:m});});}
+   else if(LMAP){m=L.marker([p.la,p.lo],{icon:L.divIcon({className:'',html:`<div class="lpin" style="background:${CAT[p.cat].c}"></div>`,iconSize:[22,22],iconAnchor:[11,11],popupAnchor:[0,-12]}),title:p.n}).bindPopup(()=>ideaPopup(p),{maxWidth:260}).addTo(LMAP);}
+   else continue;IPIN[p.id]=m;}
+  if(m.setVisible)m.setVisible(on);else if(LMAP){if(on&&!LMAP.hasLayer(m))m.addTo(LMAP);if(!on&&LMAP.hasLayer(m))m.remove();}}
+}
+function geocodeIdea(p){
+ if(geoBusy||!GMAP||!window.google||!google.maps.Geocoder||GEOFAIL[p.key])return;geoBusy=true;
+ const q=/^https?:/i.test(p.place)||!p.place?p.n+', Amsterdam':(/amsterdam/i.test(p.place)?p.place:p.place+', Amsterdam');
+ new google.maps.Geocoder().geocode({address:q,region:'nl'},(res,st)=>{geoBusy=false;
+  const l=st==='OK'&&res&&res[0]&&res[0].geometry.location;
+  if(l&&l.lat()>52.25&&l.lat()<52.5&&l.lng()>4.7&&l.lng()<5.05)GEO[p.key]=[l.lat(),l.lng()];else GEOFAIL[p.key]=1;
+  try{localStorage.setItem('ams26-geo',JSON.stringify(GEO));}catch(e){}
+  ideaPins();});
+}
 window.initGMap=function(){
  try{
   const el=document.getElementById('gmap');el.hidden=false;svg.style.display='none';
@@ -479,6 +520,7 @@ async function ideasLoad(){
  try{const r=await fetch(DB+'/suggestions.json',{cache:'no-store'});if(!r.ok)throw 0;IDEAS=(await r.json())||{};ideasOK=true;
   try{localStorage.setItem('ams26-ideas',JSON.stringify(IDEAS));}catch(e){}}catch(e){ideasOK=Object.keys(IDEAS).length>0;}
  ideasDraw();
+ if(typeof drawPlan==='function'){drawPlan();render();}
 }
 async function dbWrite(path,method,body){const r=await fetch(DB+path+'.json',{method,headers:{'Content-Type':'application/json'},body:body===undefined?undefined:JSON.stringify(body)});if(!r.ok)throw new Error(r.status);return r;}
 document.getElementById('ifrm').addEventListener('submit',async e=>{e.preventDefault();
