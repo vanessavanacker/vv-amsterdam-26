@@ -15,7 +15,7 @@
         "note":  { ".validate": "newData.isString() && newData.val().length <= 300" },
         "slot": {
           ".write": "data.parent().exists()",
-          ".validate": "newData.isString() && newData.val().matches(/^(any|morning|lunch|afternoon|dinner)$/)"
+          ".validate": "newData.isString() && newData.val().matches(/^(any|morning|lunch|afternoon|dinner|late)$/)"
         },
         "ts":    { ".validate": "newData.val() === now" },
         "status": {

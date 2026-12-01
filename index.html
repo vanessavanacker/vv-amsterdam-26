@@ -176,7 +176,7 @@ footer{color:var(--mute);font-size:13px;border-top:1px solid var(--line)}
         <label>Type<select id="i-type"><option value="eat">Eat</option><option value="drink">Drink</option><option value="see">See</option><option value="shop">Shop</option><option value="do" selected>Do</option></select></label>
         <label>Which day?<select id="i-day"><option value="any">Any day</option><option value="mon">Mon 21</option><option value="tue">Tue 22</option><option value="wed">Wed 23</option></select></label>
       </div>
-      <label>Time of day<select id="i-slot"><option value="any">Any time</option><option value="morning">Morning</option><option value="lunch">Lunch</option><option value="afternoon">Afternoon</option><option value="dinner">Dinner</option></select></label>
+      <label>Time of day<select id="i-slot"><option value="any">Any time</option><option value="morning">Morning</option><option value="lunch">Lunch</option><option value="afternoon">Afternoon</option><option value="dinner">Dinner</option><option value="late">After dinner</option></select></label>
       <label>Google Maps link or address (optional)<input id="i-place" maxlength="300" inputmode="url"></label>
       <label>Why? (optional)<textarea id="i-note" maxlength="300"></textarea></label>
       <button type="submit">Add idea</button>
@@ -333,7 +333,7 @@ document.getElementById('jgrid').innerHTML=JELLY.map(j=>{const gm='https://www.g
  ${j.h?`<div class="hrs">${['Mon 21','Tue 22','Wed 23'].map((d,i)=>`<div><b>${d}</b><span>${esc(j.h[i])}</span></div>`).join('')}</div>`:''}
  <div class="act"><a class="go" href="${gm}">Directions</a>${j.ph?`<a href="tel:${esc(j.ph.replace(/\s/g,''))}">${esc(j.ph)}</a>`:''}</div></article>`;}).join('');
 document.getElementById('onward').innerHTML=ONWARD.map(o=>o.items.map(it=>`<div class="arow"><div class="t">${esc(it.d)}<br>${esc(it.at.slice(11))}</div><div><strong>${esc(o.who)}</strong> · ${esc(it.lbl)}<small>${esc(it.txt)}.</small></div>${it.track?`<a href="${esc(it.track)}">Flight status</a>`:'<span></span>'}</div>`).join('')).join('');
-function drawPlan(){const IP=plannedIdeas(),dayKey=['mon','tue','wed'],SL={morning:['Morning',600],lunch:['Lunch',750],afternoon:['Afternoon',900],dinner:['Dinner',1140],any:['Idea',9999]},
+function drawPlan(){const IP=plannedIdeas(),dayKey=['mon','tue','wed'],SL={morning:['Morning',600],lunch:['Lunch',750],afternoon:['Afternoon',900],dinner:['Dinner',1140],late:['After dinner',1290],any:['Idea',9999]},
  ideaRow=x=>`<div class="t">${(SL[x.slot]||SL.any)[0]}</div><div class="what"><button data-go="${x.id}">${esc(x.n)}</button><small>From Ideas · suggested by ${esc(x.by)}</small></div>`,
  mins=t=>{const[h,m]=t.split(':').map(Number);return h*60+m;};
 document.getElementById('days').innerHTML=PLAN.map((day,di)=>`<div class="day"><h3>${esc(day.d)}</h3>${[...day.s.map(r=>({m:mins(r[0]),r})),...IP.filter(x=>x.day===dayKey[di]).map(x=>({m:(SL[x.slot]||SL.any)[1]+0.5,x}))].sort((a,b)=>a.m-b.m).map(o=>{if(o.x)return ideaRow(o.x);const[t,n,why]=o.r;
@@ -503,7 +503,7 @@ whoDraw();
 const DB='https://ams26-e1b74-default-rtdb.europe-west1.firebasedatabase.app';
 let IDEAS={},ideasOK=false;
 try{IDEAS=JSON.parse(localStorage.getItem('ams26-ideas')||'{}')||{};}catch(e){}
-const TYPES={eat:'Eat',drink:'Drink',see:'See',shop:'Shop',do:'Do'},DAYS={any:'Any day',mon:'Mon 21',tue:'Tue 22',wed:'Wed 23'},SLOTS={any:'Any time',morning:'Morning',lunch:'Lunch',afternoon:'Afternoon',dinner:'Dinner'};
+const TYPES={eat:'Eat',drink:'Drink',see:'See',shop:'Shop',do:'Do'},DAYS={any:'Any day',mon:'Mon 21',tue:'Tue 22',wed:'Wed 23'},SLOTS={any:'Any time',morning:'Morning',lunch:'Lunch',afternoon:'Afternoon',dinner:'Dinner',late:'After dinner'};
 const CC={...Object.fromEntries(Object.entries(CAT).map(([k,v])=>[k,v.c])),do:'#0f8ca0'};
 const placeLink=p=>/^https:\/\//i.test(p)?p:'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(p+', Amsterdam');
 function ideasDraw(){
