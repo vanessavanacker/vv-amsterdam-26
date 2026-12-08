@@ -22,7 +22,7 @@ CET = dt.timezone(dt.timedelta(hours=1))  # Amsterdam in December
 # (Amsterdam local time, title, message)
 REMINDERS = [
     ("2026-12-11 15:00", "10 days to Amsterdam",
-     "Dec 21–23. Add the app to your Home Screen, pick your name, and drop ideas in the Ideas tab."),
+     "Mon: De Kas. Tue: Kusama, Blauw, Door 74. Wed: Stoop & Stoop, Cornerstore. Last ideas? Add or ♥ them in the app."),
     ("2026-12-21 14:00", "Welcome to Amsterdam",
      "Check in at the Mandarin, Hermès from 15:30, De Kas dinner 19:30."),
     ("2026-12-21 18:45", "De Kas at 19:30", "About 15 min by taxi. Leave the Mandarin by 19:10."),
