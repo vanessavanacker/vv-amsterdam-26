@@ -341,9 +341,13 @@ document.getElementById('onward').innerHTML=ONWARD.map(o=>o.items.map(it=>`<div 
 function drawPlan(){const IP=plannedIdeas(),dayKey=['mon','tue','wed'],SL={morning:['Morning',600],lunch:['Lunch',750],afternoon:['Afternoon',900],dinner:['Dinner',1140],late:['After dinner',1290],any:['Idea',9999]},
  ideaRow=(x,di)=>{const m=x.match,closed=m&&di!=null&&m.h&&m.h[di]==='Closed';return `<div class="t">${(SL[x.slot]||SL.any)[0]}</div><div class="what"><button data-go="${m?m.id:x.id}">${esc(m?m.n:x.n)}</button><small>${m?'Moved here from Ideas':'From Ideas'} · suggested by ${esc(x.by)}${closed?' · <b style="color:var(--red)">Listed as closed this day, so check before going</b>':''}</small></div>`;},
  mins=t=>{const[h,m]=t.split(':').map(Number);return h*60+m;};
-const dinnerIdea=k=>IP.some(x=>x.day===k&&x.slot==='dinner'),isOpenDinner=r=>{const m=mins(r[0]),p=P.find(x=>x.n===r[1]);return m>=1050&&m<=1230&&p&&p.cat==='eat'&&!p.res;};
+/* One lunch, one dinner, one after-dinner drink per day: a planned idea in that slot replaces the unbooked one */
+const MEAL={lunch:r=>{const m=mins(r[0]),p=P.find(x=>x.n===r[1]);return m>=690&&m<=870&&p&&p.cat==='eat'&&!p.res;},
+ dinner:r=>{const m=mins(r[0]),p=P.find(x=>x.n===r[1]);return m>=1050&&m<=1230&&p&&p.cat==='eat'&&!p.res;},
+ late:r=>{const m=mins(r[0]),p=P.find(x=>x.n===r[1]);return m>=1230&&p&&p.cat==='drink'&&!p.res;}};
+const slotTaken=(k,sl)=>IP.some(x=>x.day===k&&x.slot===sl),dropBase=(k,r)=>Object.keys(MEAL).some(sl=>slotTaken(k,sl)&&MEAL[sl](r));
 const moved=new Set(IP.filter(x=>x.match&&x.day!=='any').map(x=>x.match.n));
-document.getElementById('days').innerHTML=PLAN.map((day,di)=>`<div class="day"><h3>${esc(day.d)}</h3>${[...day.s.filter(r=>!moved.has(r[1])&&!(dinnerIdea(dayKey[di])&&isOpenDinner(r))).map(r=>({m:mins(r[0]),r})),...IP.filter(x=>x.day===dayKey[di]).map(x=>({m:(SL[x.slot]||SL.any)[1]+0.5,x}))].sort((a,b)=>a.m-b.m).map(o=>{if(o.x)return ideaRow(o.x,di);const[t,n,why]=o.r;
+document.getElementById('days').innerHTML=PLAN.map((day,di)=>`<div class="day"><h3>${esc(day.d)}</h3>${[...day.s.filter(r=>!moved.has(r[1])&&!dropBase(dayKey[di],r)).map(r=>({m:mins(r[0]),r})),...IP.filter(x=>x.day===dayKey[di]).map(x=>({m:(SL[x.slot]||SL.any)[1]+0.5,x}))].sort((a,b)=>a.m-b.m).map(o=>{if(o.x)return ideaRow(o.x,di);const[t,n,why]=o.r;
  const p=P.find(x=>x.n===n);
  const ev=EVENTS.find(e=>e.n===n&&e.day===day.d.split(' · ')[0]&&fmt(e.st)===t);const cls=ev?(ev.en<new Date()?' past':(ev.st<=new Date()?' cur':'')):'';
  return `<div class="t${cls}">${t}</div><div class="what${cls}">${p?`<button data-go="${p.id}">${esc(n)}</button>`:`<strong>${esc(n)}</strong>`}<small>${esc(why)}</small></div>`;}).join('')}</div>`).join('')
@@ -572,11 +576,11 @@ document.getElementById('ilist').addEventListener('click',async e=>{
    await dbWrite(`/suggestions/${encodeURIComponent(id)}/likes/${encodeURIComponent(who)}`,on?'DELETE':'PUT',on?undefined:true);await ideasLoad();}
   else if(st){const id=st.dataset.id,me=IDEAS[id]||{};await dbWrite(`/suggestions/${encodeURIComponent(id)}/status`,'PUT',st.dataset.st);
    let hid=0;
-   if(st.dataset.st==='plan'&&me.slot==='dinner'&&me.day&&me.day!=='any'){
-    for(const [k,v] of Object.entries(IDEAS||{}))if(k!==id&&v&&v.slot==='dinner'&&v.day===me.day&&v.status!=='plan'&&v.status!=='hidden'){
+   if(st.dataset.st==='plan'&&['lunch','dinner','late'].includes(me.slot)&&me.day&&me.day!=='any'){
+    for(const [k,v] of Object.entries(IDEAS||{}))if(k!==id&&v&&v.slot===me.slot&&v.day===me.day&&v.status!=='plan'&&v.status!=='hidden'){
      try{await dbWrite(`/suggestions/${encodeURIComponent(k)}/status`,'PUT','hidden');hid++;}catch(e){}}}
    await ideasLoad();
-   if(hid)document.getElementById('imsg').textContent=`Added to the plan. Hid ${hid} other dinner suggestion${hid>1?'s':''} for ${DAYS[me.day]} (restore them from Hidden if needed).`;}
+   if(hid)document.getElementById('imsg').textContent=`Added to the plan. Hid ${hid} other ${({lunch:'lunch',dinner:'dinner',late:'after-dinner'})[me.slot]} suggestion${hid>1?'s':''} for ${DAYS[me.day]} (restore them from Hidden if needed).`;}
  }catch(err){document.getElementById('imsg').textContent='Couldn’t save that. Try again.';}
 });
 document.getElementById('ilist').addEventListener('change',async e=>{const sel=e.target.closest('[data-slot]');if(!sel)return;
