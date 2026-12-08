@@ -146,8 +146,7 @@ footer{color:var(--mute);font-size:13px;border-top:1px solid var(--line)}
     <div class="alerts">
       <h2>Before you go</h2>
       <ul>
-        <li><b>Stoop &amp; Stoop</b> is reported closed on Wednesdays, so plan it for Mon 21 or Tue 22.</li>
-        <li><b>Booked:</b> De Kas, Mon 21 at 19:30. Kusama at the Stedelijk, Tue 22, entry 10:00–10:15. Blauw, Tue 22 at 18:00 for 5 (table until 20:00).</li>
+        <li><b>Booked:</b> De Kas, Mon 21 at 19:30. Kusama at the Stedelijk, Tue 22, entry 10:00–10:15. Blauw, Tue 22 at 18:00 for 5 (table until 20:00). Stoop &amp; Stoop, Wed 23 at 12:30 for 6.</li>
         <li><b>Door 74</b> takes bookings by text on the day. <b>Bar Oldenhof</b> is walk-in only.</li>
         <li><b>Amsterdam Light Festival</b>: the canal artworks are lit 16:30–23:00 every night until Jan 17. Walking the route is free; canal cruises need tickets.</li>
       </ul>
@@ -200,7 +199,7 @@ const AREAS={
  oz:{n:'Oud-Zuid',dx:0,dy:30,a:'middle'},
  oost:{n:'Oost',dx:0,dy:-20,a:'middle'}};
 const P=[
- {n:'Stoop & Stoop eetcafé',cat:'eat',ar:'lp',ad:'Lange Leidsedwarsstraat 82',la:52.3642781,lo:4.883984,h:['12:00–22:00','12:00–22:00','Closed'],ph:'+31 20 620 0982',
+ {n:'Stoop & Stoop eetcafé',cat:'eat',ar:'lp',ad:'Lange Leidsedwarsstraat 82',la:52.3642781,lo:4.883984,h:['12:00–22:00','12:00–22:00','12:00–22:00'],ph:'+31 20 620 0982',res:1,bkAt:'2026-12-23T12:30',bk:'Wed Dec 23, 12:30 · 6 people (TheFork)',
   d:'Classic Dutch eetcafé off Leidseplein: stews, satay and spare ribs, generous plates at fair prices. Book dinner by phone.'},
  {n:'The Pantry',cat:'eat',ar:'lp',ad:'Leidsekruisstraat 21',la:52.3634845,lo:4.8849427,h:['11:00–22:30','11:00–22:30','11:00–22:30'],ph:'+31 20 620 0922',
   d:'Family-run Dutch comfort food (stamppot, oven dishes) in a living room of lampshades and Delftware. Always full, so reserve.'},
@@ -247,13 +246,13 @@ const PLAN=[
   ['22:30','Mandarin Oriental Conservatorium','Nightcap back at the hotel',60]]},
  {d:'Tue 22 · Kusama, Dam Square, rijsttafel, lights, speakeasy',date:'2026-12-22',s:[
   ['10:00','Stedelijk Museum','Booked: Kusama, entry 10:00–10:15. Next door to the hotel',120],
-  ['12:30','Stoop & Stoop eetcafé','Lunch; closed Wednesdays. Book by phone',90],
   ['14:30','Prada at De Bijenkorf','Prada and the smaller Hermès shop, both inside De Bijenkorf',120],
   ['18:00','Restaurant Blauw','Booked for 5. Table must be returned by 20:00',120],
   ['20:30','Light Festival','Walk or take a canal cruise to see the lights',90],
   ['22:30','Bar Oldenhof','Walk-in; leave your number if it’s full',90]]},
  {d:'Wed 23 · Slow day, Dutch lunch, dinner in Noord',date:'2026-12-23',s:[
-  ['11:00','Mandarin Oriental Conservatorium','Free morning; any shopping still left',120],
+  ['11:00','Mandarin Oriental Conservatorium','Free morning; any shopping still left',90],
+  ['12:30','Stoop & Stoop eetcafé','Booked for 6 (TheFork). Lunch near Leidseplein',90],
   ['18:30','The Pantry','Dutch classics near Leidseplein',90],
   ['21:30','Door 74','Text in the afternoon to book',120]]}];
 const GROUP=['VV','Lydia','Dipali','Samir','Kara'];
@@ -346,6 +345,8 @@ const MEAL={lunch:r=>{const m=mins(r[0]),p=P.find(x=>x.n===r[1]);return m>=690&&
  dinner:r=>{const m=mins(r[0]),p=P.find(x=>x.n===r[1]);return m>=1050&&m<=1230&&p&&p.cat==='eat'&&!p.res;},
  late:r=>{const m=mins(r[0]),p=P.find(x=>x.n===r[1]);return m>=1230&&p&&p.cat==='drink'&&!p.res;}};
 const slotTaken=(k,sl)=>IP.some(x=>x.day===k&&x.slot===sl),dropBase=(k,r)=>Object.keys(MEAL).some(sl=>slotTaken(k,sl)&&MEAL[sl](r));
+const onDay=(x)=>{const di=dayKey.indexOf(x.day);return di>=0&&PLAN[di].s.some(r=>r[1]===x.match.n);};
+IP.splice(0,IP.length,...IP.filter(x=>!(x.match&&onDay(x))));
 const moved=new Set(IP.filter(x=>x.match&&x.day!=='any').map(x=>x.match.n));
 document.getElementById('days').innerHTML=PLAN.map((day,di)=>`<div class="day"><h3>${esc(day.d)}</h3>${[...day.s.filter(r=>!moved.has(r[1])&&!dropBase(dayKey[di],r)).map(r=>({m:mins(r[0]),r})),...IP.filter(x=>x.day===dayKey[di]).map(x=>({m:(SL[x.slot]||SL.any)[1]+0.5,x}))].sort((a,b)=>a.m-b.m).map(o=>{if(o.x)return ideaRow(o.x,di);const[t,n,why]=o.r;
  const p=P.find(x=>x.n===n);
