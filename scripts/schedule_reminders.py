@@ -14,11 +14,11 @@ FILTER = [{"field": "tag", "key": "trip", "relation": "=", "value": "ams26"}]
 REMINDERS = [
     ("2026-12-21 14:00", "Welcome to Amsterdam", "Check in at the Mandarin, Hermès from 15:30, De Kas dinner 19:30."),
     ("2026-12-21 18:45", "De Kas at 19:30", "About 15 min by taxi. Leave the Mandarin by 19:10."),
-    ("2026-12-22 08:30", "Today in Amsterdam", "Kusama 10:00, Stoop & Stoop lunch 12:30, Blauw 18:00, Light Festival after."),
+    ("2026-12-22 08:30", "Today in Amsterdam", "Kusama 10:00, De Bijenkorf 14:30, Blauw 18:00, Light Festival, then Door 74."),
     ("2026-12-22 09:40", "Kusama at 10:00", "Stedelijk, next door. Entry window 10:00–10:15."),
+    ("2026-12-22 15:00", "Book Door 74 for tonight", "Text +31 6 3404 5122 for a table after dinner (~21:00)."),
     ("2026-12-22 17:30", "Blauw at 18:00", "About 10 min by taxi. Table for 5 until 20:00."),
-    ("2026-12-23 09:30", "Today in Amsterdam", "Free morning. The Pantry 18:30, Door 74 after."),
-    ("2026-12-23 15:00", "Book Door 74 for tonight", "Text +31 6 3404 5122 for a table."),
+    ("2026-12-23 09:30", "Today in Amsterdam", "Free morning. Stoop & Stoop lunch, Cornerstore dinner in Noord."),
 ]
 
 def send(key, heading, body, send_after=None, idem=None):
