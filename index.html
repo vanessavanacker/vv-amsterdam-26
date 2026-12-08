@@ -676,7 +676,7 @@ function remState(){
 }
 async function tagMe(OS){
  const tags={trip:'ams26',mode:standalone?'home-screen':'browser'};if(who)tags.who=who;
- await OS.User.addTags(tags);if(who){try{await OS.login('ams26-'+who.toLowerCase());}catch(e){}}
+ if(who){try{await OS.login('ams26-'+who.toLowerCase());}catch(e){}}await OS.User.addTags(tags);
 }
 async function subscribe(OS){
  await OS.Notifications.requestPermission();
