@@ -21,18 +21,24 @@ CET = dt.timezone(dt.timedelta(hours=1))  # Amsterdam in December
 
 # (Amsterdam local time, title, message)
 REMINDERS = [
-    ("2026-12-11 15:00", "10 days to Amsterdam",
-     "Mon: De Kas. Tue: Kusama, Blauw, Door 74. Wed: Stoop & Stoop, Cornerstore. Last ideas? Add or ♥ them in the app."),
-    ("2026-12-21 14:00", "Welcome to Amsterdam",
-     "Check in at the Mandarin, Hermès from 15:30, De Kas dinner 19:30."),
-    ("2026-12-21 18:45", "De Kas at 19:30", "About 15 min by taxi. Leave the Mandarin by 19:10."),
-    ("2026-12-22 08:30", "Today in Amsterdam",
-     "Kusama 10:00, De Bijenkorf 14:30, Blauw 18:00, Light Festival, then Door 74."),
-    ("2026-12-22 09:40", "Kusama at 10:00", "Stedelijk, next door. Entry window 10:00–10:15."),
-    ("2026-12-22 15:00", "Book Door 74 for tonight", "Text +31 6 3404 5122 for a table after dinner (~21:00)."),
-    ("2026-12-22 17:30", "Blauw at 18:00", "About 10 min by taxi. Table for 4 until 20:00."),
-    ("2026-12-23 09:30", "Today in Amsterdam", "Free morning. Stoop & Stoop lunch, Cornerstore dinner in Noord."),
-    ("2026-12-23 12:00", "Stoop & Stoop at 12:30", "Lange Leidsedwarsstraat 82, table for 6. About 10 min by taxi."),
+    ("2026-12-11 15:00", "T-minus 10 days",
+     "De Kas, Kusama, a mountain of rijsttafel and a door with no sign. Start stretching. Last ideas? Add or ♥ them in the app."),
+    ("2026-12-21 14:00", "Welkom in Amsterdam",
+     "Drop the bags, not the pace: Hermès at 15:30, De Kas at 19:30. Jet lag is a state of mind."),
+    ("2026-12-21 18:45", "Greenhouse o'clock",
+     "De Kas at 19:30. Taxi out of the Mandarin by 19:10, the vegetables won't wait."),
+    ("2026-12-22 08:30", "Tuesday, fully loaded",
+     "Kusama 10:00, Bijenkorf 14:30, Blauw 18:00, canal lights, then a speakeasy. Hydrate accordingly."),
+    ("2026-12-22 09:40", "Dots incoming",
+     "Kusama at 10:00, entry by 10:15. It's next door, so 'traffic' is not an excuse."),
+    ("2026-12-22 15:00", "Psst. Door 74.",
+     "Speakeasies don't do walk-ins. Text +31 6 3404 5122 for a table around 21:00."),
+    ("2026-12-22 17:30", "Rijsttafel roll call",
+     "Blauw at 18:00, table for 4, out by 20:00. There will be many small bowls. Pace yourselves."),
+    ("2026-12-23 09:30", "Last day, make it count",
+     "Slow morning, Stoop & Stoop for lunch, then dinner across the IJ at Cornerstore. Ferry selfie optional."),
+    ("2026-12-23 12:00", "Stamppot is calling",
+     "Stoop & Stoop at 12:30, table for 6. Lange Leidsedwarsstraat 82, about 10 minutes by taxi."),
 ]
 
 
