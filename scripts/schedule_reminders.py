@@ -109,8 +109,8 @@ def send(key, heading, body, t=None, who=None):
     out = call(key, "POST", "/notifications?c=push", payload)
     ok = "errors" not in out and "http_error" not in out
     if not ok and who and "not subscribed" in str(out.get("errors")):
-        print(f"  waiting {t:>16}  {heading:<28} no phone signed in as {' or '.join(who)} yet; rerun schedule after")
-        return True
+        print(f"  {'waiting' if t else 'not sent'} {t or 'now':>16}  {heading:<28} no phone with reminders on is set to {' or '.join(who)}")
+        return bool(t)
     print(f"  {'queued' if t else 'sent  '} {t or 'now':>16}  {heading:<28} {'' if ok else out}")
     return ok
 
