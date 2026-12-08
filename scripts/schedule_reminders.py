@@ -19,7 +19,7 @@ FILTER = [{"field": "tag", "key": "trip", "relation": "=", "value": "ams26"}]
 API = "https://api.onesignal.com"
 CET = dt.timezone(dt.timedelta(hours=1))  # Amsterdam in December
 
-# (Amsterdam local time, title, message)
+# (Amsterdam local time, title, message[, only these names])
 REMINDERS = [
     ("2026-12-11 15:00", "T-minus 10 days",
      "De Kas, Kusama, a mountain of rijsttafel and a door with no sign. Start stretching. Last ideas? Add or ♥ them in the app."),
@@ -45,6 +45,11 @@ REMINDERS = [
      "Slow morning, Stoop & Stoop for lunch, then dinner across the IJ at Cornerstore. Ferry selfie optional."),
     ("2026-12-23 12:00", "Stamppot is calling",
      "Stoop & Stoop at 12:30, table for 6. Lange Leidsedwarsstraat 82, about 10 minutes by taxi."),
+    # Only VV & Lydia
+    ("2026-12-24 07:45", "Road trip day",
+     "Taxi to Schiphol by 08:15, Sixt pick-up at 09:00 (Schiphol Plaza). Licences and passports, both of you.", ["VV", "Lydia"]),
+    ("2026-12-27 09:30", "Westward, ho",
+     "Leave Roeselare by 10:00. Sixt return at Schiphol by 14:00, KLM to JFK at 17:15. Tot ziens, Europe.", ["VV", "Lydia"]),
 ]
 
 
@@ -84,8 +89,19 @@ def queued(key):
             return out
 
 
-def send(key, heading, body, t=None):
-    payload = {"app_id": APP_ID, "target_channel": "push", "filters": FILTER,
+def audience(who):
+    if not who:
+        return FILTER
+    f = []
+    for i, name in enumerate(who):
+        if i:
+            f.append({"operator": "OR"})
+        f.append({"field": "tag", "key": "who", "relation": "=", "value": name})
+    return f
+
+
+def send(key, heading, body, t=None, who=None):
+    payload = {"app_id": APP_ID, "target_channel": "push", "filters": audience(who),
                "headings": {"en": heading}, "contents": {"en": body}, "url": URL}
     if t:
         payload["send_after"] = t + ":00 GMT+0100"
@@ -114,7 +130,7 @@ def main():
         return
 
     now = int(dt.datetime.now(dt.timezone.utc).timestamp())
-    want = {(epoch(t), h, b): t for t, h, b in REMINDERS if epoch(t) > now}
+    want = {(epoch(r[0]), r[1], r[2]): r for r in REMINDERS if epoch(r[0]) > now}
     ok = True
     print("Cancelling reminders that are no longer in the plan:")
     for n in have:
@@ -126,8 +142,8 @@ def main():
         ok &= "http_error" not in r
         print(f"  cancelled  {k[1]}  ({n['id']}) {'' if 'http_error' not in r else r}")
     print("Queueing new or changed reminders:")
-    for (e, h, b), t in sorted(want.items()):
-        ok &= send(key, h, b, t)
+    for _, r in sorted(want.items()):
+        ok &= send(key, r[1], r[2], r[0], r[3] if len(r) > 3 else None)
     if not want:
         print("  nothing new")
     sys.exit(0 if ok else 1)

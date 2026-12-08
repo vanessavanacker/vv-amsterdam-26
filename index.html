@@ -261,8 +261,9 @@ const ARRIVALS=[
  {names:['Dipali','Samir'],who:'Dipali & Samir',flt:'BA434',from:'London Heathrow',land:'10:45',note:'Leaves Heathrow T5 at 08:20 (booking). The UK is outside Schengen, so passport control and EES registration apply',hotel:'12:30–13:00',track:'https://www.flightradar24.com/data/flights/ba434'}].sort((a,b)=>a.land.localeCompare(b.land));
 const ONWARD=[
  {names:['VV','Lydia'],who:'VV & Lydia',items:[
-  {at:'2026-12-24T10:00',dur:210,lbl:'Drive to Roeselare',d:'Thu 24',txt:'Rental car, about 260 km and 3 hours via Antwerp and Ghent. Stay on the motorway ring at Antwerp to avoid its low-emission zone. Pick-up time to confirm'},
-  {at:'2026-12-27T09:30',dur:240,lbl:'Drive Roeselare → Schiphol',d:'Sun 27',txt:'About 3 hours. Return the car at the Schiphol rental centre and allow 30 minutes for drop-off and the walk to departures; aim to arrive by 13:30'},
+  {at:'2026-12-24T08:15',dur:45,lbl:'Taxi to Schiphol',d:'Thu 24',txt:'About 25 minutes from the Mandarin to Schiphol Plaza'},
+  {at:'2026-12-24T09:00',dur:240,lbl:'Sixt pick-up, then drive to Roeselare',d:'Thu 24',txt:'Sixt at Schiphol Plaza, booking 9742153718 (compact SUV, automatic). Both drivers bring a physical licence and passport, plus the credit card in VV’s name. About 3 hours via Antwerp and Ghent; stay on the Antwerp ring to avoid its low-emission zone. Arrive around 12:30'},
+  {at:'2026-12-27T10:00',dur:240,lbl:'Drive Roeselare → Schiphol',d:'Sun 27',txt:'About 3 hours. Return the Sixt car by 14:00 at Herbergierstraat, Schiphol, then it’s a short walk to departures'},
   {at:'2026-12-27T17:15',dur:60,lbl:'DL9358 / KL643 to New York JFK',d:'Sun 27',txt:'Operated by KLM, so check in with KLM. Departure time about 17:15; confirm on the booking',track:'https://www.flightradar24.com/data/flights/kl643'}]}];
 /* Amsterdam is UTC+1 in December */
 const EVENTS=PLAN.flatMap(day=>day.s.map(([t,n,why,dur])=>{const st=new Date(day.date+'T'+t+':00+01:00');
