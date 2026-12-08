@@ -630,7 +630,7 @@ async function weather(){
   const c=j.current;if(c){const f=Math.round(c.temperature_2m),cc=Math.round((c.temperature_2m-32)*5/9);wxNow=`<b>${f}°F</b>${cc}°C · ${WMO(c.weather_code)}<br>Amsterdam now`;}
   const el=document.getElementById('wx');
   if(j.daily)el.innerHTML=j.daily.time.map((d,i)=>{if(j.daily.temperature_2m_max[i]==null)return `<div><b>${new Date(d+'T12:00:00Z').toLocaleDateString('en-US',{weekday:'short',day:'numeric',timeZone:'UTC'})}</b>Forecast soon</div>`;const hi=Math.round(j.daily.temperature_2m_max[i]),lo=Math.round(j.daily.temperature_2m_min[i]);
-   return `<div><b>${new Date(d+'T12:00:00Z').toLocaleDateString('en-US',{weekday:'short',day:'numeric',timeZone:'UTC'})} · ${hi}°/${lo}°F</b>${WMO(j.daily.weather_code[i])} · ${j.daily.precipitation_probability_max[i]??'–'}% rain</div>`;}).join('');
+   return `<div><b>${new Date(d+'T12:00:00Z').toLocaleDateString('en-US',{weekday:'short',day:'numeric',timeZone:'UTC'})} · ${hi}°/${lo}°F</b>${Math.round((hi-32)*5/9)}°/${Math.round((lo-32)*5/9)}°C · ${WMO(j.daily.weather_code[i])} · ${j.daily.precipitation_probability_max[i]??'–'}% rain</div>`;}).join('');
   else el.innerHTML=`<div>Trip forecast appears from Dec 6</div>`;
  }catch(e){wxNow='';}
  nowCard();
