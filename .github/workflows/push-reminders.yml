@@ -7,7 +7,16 @@ on:
         required: true
         default: test
         type: choice
-        options: [test, schedule, list, who]
+        options: [test, schedule, list, who, nudge]
+      to:
+        description: "nudge only: names, comma-separated (e.g. Kara)"
+        required: false
+      title:
+        description: "nudge only: title"
+        required: false
+      message:
+        description: "nudge only: message"
+        required: false
 jobs:
   send:
     runs-on: ubuntu-latest
@@ -19,3 +28,6 @@ jobs:
       - run: python scripts/schedule_reminders.py "${{ inputs.mode }}"
         env:
           ONESIGNAL_REST_API_KEY: ${{ secrets.ONESIGNAL_REST_API_KEY }}
+          NUDGE_TO: ${{ inputs.to }}
+          NUDGE_TITLE: ${{ inputs.title }}
+          NUDGE_MESSAGE: ${{ inputs.message }}

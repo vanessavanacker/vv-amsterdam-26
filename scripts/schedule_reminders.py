@@ -121,6 +121,13 @@ def main():
         sys.exit("Missing ONESIGNAL_REST_API_KEY secret")
     mode = (sys.argv[1] if len(sys.argv) > 1 else "test").lower()
 
+    if mode == "nudge":
+        to = [n.strip() for n in os.environ.get("NUDGE_TO", "").split(",") if n.strip()]
+        title, msg = os.environ.get("NUDGE_TITLE", "").strip(), os.environ.get("NUDGE_MESSAGE", "").strip()
+        if not (to and title and msg):
+            sys.exit("nudge needs to, title and message")
+        sys.exit(0 if send(key, title, msg, who=to) else 1)
+
     if mode == "who":
         for name in ["VV", "Lydia", "Dipali", "Samir", "Kara"]:
             u = call(key, "GET", f"/apps/{APP_ID}/users/by/external_id/ams26-{name.lower()}")
