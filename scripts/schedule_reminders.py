@@ -1,20 +1,33 @@
 """Schedule (or test) Amsterdam 26 push reminders via the OneSignal REST API.
 
 Run from GitHub Actions: Actions -> "Push reminders" -> Run workflow.
-Needs repo secret ONESIGNAL_REST_API_KEY. Re-running is safe: each reminder
-has a fixed idempotency key, so OneSignal won't create duplicates.
+Needs repo secret ONESIGNAL_REST_API_KEY.
+
+Modes
+  test      send one notification now
+  schedule  sync OneSignal with REMINDERS below: queue anything missing and
+            cancel queued reminders that are no longer in the list (or whose
+            time/wording changed). Safe to re-run after every plan change.
+  list      show what is currently queued, change nothing
 """
+import datetime as dt
 import json, os, sys, uuid, urllib.request, urllib.error
 
 APP_ID = "df492573-d259-4878-bea6-eeb053d06fa2"
 URL = "https://vanessavanacker.github.io/vv-amsterdam-26/"
 FILTER = [{"field": "tag", "key": "trip", "relation": "=", "value": "ams26"}]
+API = "https://api.onesignal.com"
+CET = dt.timezone(dt.timedelta(hours=1))  # Amsterdam in December
 
-# Amsterdam local times (CET, UTC+1 in December)
+# (Amsterdam local time, title, message)
 REMINDERS = [
-    ("2026-12-21 14:00", "Welcome to Amsterdam", "Check in at the Mandarin, Hermès from 15:30, De Kas dinner 19:30."),
+    ("2026-12-11 15:00", "10 days to Amsterdam",
+     "Dec 21–23. Add the app to your Home Screen, pick your name, and drop ideas in the Ideas tab."),
+    ("2026-12-21 14:00", "Welcome to Amsterdam",
+     "Check in at the Mandarin, Hermès from 15:30, De Kas dinner 19:30."),
     ("2026-12-21 18:45", "De Kas at 19:30", "About 15 min by taxi. Leave the Mandarin by 19:10."),
-    ("2026-12-22 08:30", "Today in Amsterdam", "Kusama 10:00, De Bijenkorf 14:30, Blauw 18:00, Light Festival, then Door 74."),
+    ("2026-12-22 08:30", "Today in Amsterdam",
+     "Kusama 10:00, De Bijenkorf 14:30, Blauw 18:00, Light Festival, then Door 74."),
     ("2026-12-22 09:40", "Kusama at 10:00", "Stedelijk, next door. Entry window 10:00–10:15."),
     ("2026-12-22 15:00", "Book Door 74 for tonight", "Text +31 6 3404 5122 for a table after dinner (~21:00)."),
     ("2026-12-22 17:30", "Blauw at 18:00", "About 10 min by taxi. Table for 4 until 20:00."),
@@ -22,34 +35,91 @@ REMINDERS = [
     ("2026-12-23 12:00", "Stoop & Stoop at 12:30", "Lange Leidsedwarsstraat 82, table for 6. About 10 min by taxi."),
 ]
 
-def send(key, heading, body, send_after=None, idem=None):
-    payload = {"app_id": APP_ID, "target_channel": "push", "filters": FILTER,
-               "headings": {"en": heading}, "contents": {"en": body}, "url": URL}
-    if send_after:
-        payload["send_after"] = send_after + ":00 GMT+0100"
-    if idem:
-        payload["idempotency_key"] = idem
-    req = urllib.request.Request("https://api.onesignal.com/notifications?c=push",
-                                 data=json.dumps(payload).encode(), method="POST",
+
+def call(key, method, path, payload=None):
+    req = urllib.request.Request(API + path, method=method,
+                                 data=json.dumps(payload).encode() if payload is not None else None,
                                  headers={"Content-Type": "application/json", "Authorization": "Key " + key})
     try:
         with urllib.request.urlopen(req, timeout=30) as r:
-            out = json.loads(r.read() or b"{}")
+            return json.loads(r.read() or b"{}")
     except urllib.error.HTTPError as e:
-        out = {"http_error": e.code, "body": e.read().decode()[:500]}
-    print(f"{send_after or 'now':>16}  {heading:<28} -> {out}")
-    return "errors" not in out and "http_error" not in out
+        return {"http_error": e.code, "body": e.read().decode()[:500]}
+
+
+def epoch(local):
+    return int(dt.datetime.strptime(local, "%Y-%m-%d %H:%M").replace(tzinfo=CET).timestamp())
+
+
+def fingerprint(t, heading, body):
+    return str(uuid.uuid5(uuid.NAMESPACE_URL, f"ams26|{t}|{heading}|{body}"))
+
+
+def queued(key):
+    """Reminders already queued in OneSignal and not yet sent or cancelled."""
+    now, out, offset = int(dt.datetime.now(dt.timezone.utc).timestamp()), [], 0
+    while True:
+        page = call(key, "GET", f"/notifications?app_id={APP_ID}&limit=50&offset={offset}&kind=1")
+        if "http_error" in page:
+            sys.exit(f"Could not list notifications: {page}")
+        items = page.get("notifications", [])
+        for n in items:
+            if n.get("canceled") or n.get("completed_at") or (n.get("send_after") or 0) <= now:
+                continue
+            out.append(n)
+        offset += len(items)
+        if not items or offset >= page.get("total_count", 0):
+            return out
+
+
+def send(key, heading, body, t=None):
+    payload = {"app_id": APP_ID, "target_channel": "push", "filters": FILTER,
+               "headings": {"en": heading}, "contents": {"en": body}, "url": URL}
+    if t:
+        payload["send_after"] = t + ":00 GMT+0100"
+        payload["idempotency_key"] = fingerprint(t, heading, body)
+    out = call(key, "POST", "/notifications?c=push", payload)
+    ok = "errors" not in out and "http_error" not in out
+    print(f"  {'queued' if t else 'sent  '} {t or 'now':>16}  {heading:<28} {'' if ok else out}")
+    return ok
+
 
 def main():
     key = os.environ.get("ONESIGNAL_REST_API_KEY")
     if not key:
         sys.exit("Missing ONESIGNAL_REST_API_KEY secret")
     mode = (sys.argv[1] if len(sys.argv) > 1 else "test").lower()
+
     if mode == "test":
-        ok = send(key, "Amsterdam 26 test", "Reminders are working. See you on Dec 21!")
-    else:
-        ok = all([send(key, h, b, t, str(uuid.uuid5(uuid.NAMESPACE_URL, f"ams26|{t}|{h}"))) for t, h, b in REMINDERS])
+        sys.exit(0 if send(key, "Amsterdam 26 test", "Reminders are working. See you on Dec 21!") else 1)
+
+    have = queued(key)
+    if mode == "list":
+        for n in sorted(have, key=lambda n: n.get("send_after", 0)):
+            when = dt.datetime.fromtimestamp(n["send_after"], CET).strftime("%Y-%m-%d %H:%M")
+            print(f"  {when}  {n.get('headings', {}).get('en', '')}  ({n['id']})")
+        print(f"{len(have)} queued")
+        return
+
+    now = int(dt.datetime.now(dt.timezone.utc).timestamp())
+    want = {(epoch(t), h, b): t for t, h, b in REMINDERS if epoch(t) > now}
+    ok = True
+    print("Cancelling reminders that are no longer in the plan:")
+    for n in have:
+        k = (n.get("send_after"), n.get("headings", {}).get("en"), n.get("contents", {}).get("en"))
+        if k in want:
+            del want[k]  # already queued exactly as planned
+            continue
+        r = call(key, "DELETE", f"/notifications/{n['id']}?app_id={APP_ID}")
+        ok &= "http_error" not in r
+        print(f"  cancelled  {k[1]}  ({n['id']}) {'' if 'http_error' not in r else r}")
+    print("Queueing new or changed reminders:")
+    for (e, h, b), t in sorted(want.items()):
+        ok &= send(key, h, b, t)
+    if not want:
+        print("  nothing new")
     sys.exit(0 if ok else 1)
+
 
 if __name__ == "__main__":
     main()

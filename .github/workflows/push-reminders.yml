@@ -3,11 +3,11 @@ on:
   workflow_dispatch:
     inputs:
       mode:
-        description: "test = send one notification now; schedule = queue all trip reminders"
+        description: "test = send one now; schedule = sync queued reminders with the plan; list = show what is queued"
         required: true
         default: test
         type: choice
-        options: [test, schedule]
+        options: [test, schedule, list]
 jobs:
   send:
     runs-on: ubuntu-latest
