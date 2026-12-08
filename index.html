@@ -136,8 +136,8 @@ footer{color:var(--mute);font-size:13px;border-top:1px solid var(--line)}
 
 <main class="band"><div class="wrap">
   <div class="tabs" role="tablist">
-    <button class="tab" role="tab" id="tab-places" aria-selected="true">Places</button>
-    <button class="tab" role="tab" id="tab-plan" aria-selected="false">3-day plan</button>
+    <button class="tab" role="tab" id="tab-plan" aria-selected="true">3-day plan</button>
+    <button class="tab" role="tab" id="tab-places" aria-selected="false">Places</button>
     <button class="tab" role="tab" id="tab-ideas" aria-selected="false">Ideas <span id="ideas-n"></span></button>
     <button class="tab" role="tab" id="tab-jelly" aria-selected="false">Jellycat</button>
   </div>
@@ -324,6 +324,7 @@ function render(){
 const tp=document.getElementById('tab-places'),tl=document.getElementById('tab-plan');
 function showTab(t){document.querySelector('.bar').hidden=t!=='places';for(const k of ['places','plan','ideas','jelly']){document.getElementById('tab-'+k).setAttribute('aria-selected',k===t);document.getElementById(k).hidden=k!==t;}}
 tp.onclick=()=>showTab('places');tl.onclick=()=>showTab('plan');document.getElementById('tab-ideas').onclick=()=>showTab('ideas');document.getElementById('tab-jelly').onclick=()=>showTab('jelly');
+showTab('plan');
 const noFlight=GROUP.filter(n=>!ARRIVALS.some(a=>a.names.includes(n)));
 document.getElementById('arrivals').innerHTML=ARRIVALS.map(a=>{
  return `<div class="arow"><div class="t">${esc(a.land)}</div><div><strong>${esc(a.who)}</strong> · ${esc(a.flt)} from ${esc(a.from)}<small>${esc(a.note)}. At the hotel around ${esc(a.hotel)}.</small></div><a href="${esc(a.track)}">Flight status</a></div>`;}).join('')
