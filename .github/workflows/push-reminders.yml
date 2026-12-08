@@ -7,7 +7,7 @@ on:
         required: true
         default: test
         type: choice
-        options: [test, schedule, list]
+        options: [test, schedule, list, who]
 jobs:
   send:
     runs-on: ubuntu-latest

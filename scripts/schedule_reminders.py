@@ -121,6 +121,18 @@ def main():
         sys.exit("Missing ONESIGNAL_REST_API_KEY secret")
     mode = (sys.argv[1] if len(sys.argv) > 1 else "test").lower()
 
+    if mode == "who":
+        for name in ["VV", "Lydia", "Dipali", "Samir", "Kara"]:
+            u = call(key, "GET", f"/apps/{APP_ID}/users/by/external_id/ams26-{name.lower()}")
+            if "http_error" in u:
+                print(f"  {name:<7} not signed in")
+                continue
+            tags = (u.get("properties") or {}).get("tags") or {}
+            subs = [x for x in u.get("subscriptions", []) if x.get("type", "").endswith("Push")]
+            on = sum(1 for x in subs if x.get("enabled"))
+            print(f"  {name:<7} phones with push on: {on}/{len(subs)}  tags: {tags}")
+        sys.exit(0)
+
     if mode == "test":
         sys.exit(0 if send(key, "Amsterdam 26 test", "Reminders are working. See you on Dec 21!") else 1)
 
