@@ -17,7 +17,7 @@ REMINDERS = [
     ("2026-12-22 08:30", "Today in Amsterdam", "Kusama 10:00, De Bijenkorf 14:30, Blauw 18:00, Light Festival, then Door 74."),
     ("2026-12-22 09:40", "Kusama at 10:00", "Stedelijk, next door. Entry window 10:00–10:15."),
     ("2026-12-22 15:00", "Book Door 74 for tonight", "Text +31 6 3404 5122 for a table after dinner (~21:00)."),
-    ("2026-12-22 17:30", "Blauw at 18:00", "About 10 min by taxi. Table for 5 until 20:00."),
+    ("2026-12-22 17:30", "Blauw at 18:00", "About 10 min by taxi. Table for 4 until 20:00."),
     ("2026-12-23 09:30", "Today in Amsterdam", "Free morning. Stoop & Stoop lunch, Cornerstore dinner in Noord."),
     ("2026-12-23 12:00", "Stoop & Stoop at 12:30", "Lange Leidsedwarsstraat 82, table for 6. About 10 min by taxi."),
 ]
