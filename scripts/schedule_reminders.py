@@ -23,6 +23,12 @@ CET = dt.timezone(dt.timedelta(hours=1))  # Amsterdam in December
 REMINDERS = [
     ("2026-12-11 15:00", "T-minus 10 days",
      "De Kas, Kusama, a mountain of rijsttafel and a door with no sign. Start stretching. Last ideas? Add or ♥ them in the app."),
+    ("2026-12-14 15:00", "One week. Pack accordingly",
+     "Amsterdam in December: 5–8°C and rain with opinions. Bring a real coat and shoes that respect cobblestones."),
+    ("2026-12-18 15:00", "Three sleeps",
+     "Tables locked: De Kas, Kusama, Blauw, Stoop & Stoop. One rule: bikes always have right of way. Even when they're wrong."),
+    ("2026-12-20 15:00", "Tomorrow. Actually tomorrow.",
+     "Passport, charger, stretchy trousers for the rijsttafel. Schiphol's passport line tests patience. See you at the Mandarin."),
     ("2026-12-21 14:00", "Welkom in Amsterdam",
      "Drop the bags, not the pace: Hermès at 15:30, De Kas at 19:30. Jet lag is a state of mind."),
     ("2026-12-21 18:45", "Greenhouse o'clock",
