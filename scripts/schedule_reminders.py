@@ -30,7 +30,7 @@ REMINDERS = [
     ("2026-12-20 15:00", "Tomorrow. Actually tomorrow.",
      "Passport, charger, stretchy trousers for the rijsttafel. Schiphol's passport line tests patience. See you at the Mandarin."),
     ("2026-12-21 14:00", "Welkom in Amsterdam",
-     "Drop the bags, not the pace: Hermès at 15:30, De Kas at 19:30. Jet lag is a state of mind."),
+     "Drop the bags, not the pace: P.C. Hooftstraat at 15:30, Loewe at 16:30, De Kas at 19:30. Jet lag is a state of mind."),
     ("2026-12-21 18:45", "Greenhouse o'clock",
      "De Kas at 19:30. Taxi out of the Mandarin by 19:10, the vegetables won't wait."),
     ("2026-12-22 08:30", "Tuesday, fully loaded",
