@@ -50,6 +50,8 @@ REMINDERS = [
      "Slow morning, Stoop & Stoop for lunch, then dinner across the IJ at Cornerstore. Ferry selfie optional."),
     ("2026-12-23 12:00", "Stamppot is calling",
      "Stoop & Stoop at 12:30, table for 6. Lange Leidsedwarsstraat 82, about 10 minutes by taxi."),
+    ("2026-12-23 17:45", "Northbound",
+     "Cornerstore at 19:00, Papaverweg 11 in Noord. Taxi is 15 minutes, the ferry is the scenic route."),
     # Only VV & Lydia
     ("2026-12-24 07:45", "Road trip day",
      "Taxi to Schiphol by 08:15, Sixt pick-up at 09:00 (Schiphol Plaza). Licences and passports, both of you.", ["VV", "Lydia"]),
