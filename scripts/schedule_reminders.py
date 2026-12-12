@@ -144,6 +144,14 @@ def main():
         sys.exit(0 if send(key, "Amsterdam 26 test", "Reminders are working. See you on Dec 21!") else 1)
 
     have = queued(key)
+    if mode == "sent":
+        page = call(key, "GET", f"/notifications?app_id={APP_ID}&limit=20&offset=0&kind=1")
+        for n in page.get("notifications", []):
+            if n.get("completed_at") and not n.get("canceled"):
+                when = dt.datetime.fromtimestamp(n["completed_at"], CET).strftime("%Y-%m-%d %H:%M")
+                print(f"  sent {when}  {n.get('headings', {}).get('en', ''):<30} delivered {n.get('successful', 0)}, failed {n.get('failed', 0)}, errored {n.get('errored', 0)}")
+        return
+
     if mode == "list":
         for n in sorted(have, key=lambda n: n.get("send_after", 0)):
             when = dt.datetime.fromtimestamp(n["send_after"], CET).strftime("%Y-%m-%d %H:%M")

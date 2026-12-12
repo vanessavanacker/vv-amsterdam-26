@@ -7,7 +7,7 @@ on:
         required: true
         default: test
         type: choice
-        options: [test, schedule, list, who, nudge]
+        options: [test, schedule, list, who, nudge, sent]
       to:
         description: "nudge only: names, comma-separated (e.g. Kara)"
         required: false
