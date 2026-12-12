@@ -15,7 +15,12 @@ import json, os, sys, uuid, urllib.request, urllib.error
 
 APP_ID = "df492573-d259-4878-bea6-eeb053d06fa2"
 URL = "https://vanessavanacker.github.io/vv-amsterdam-26/"
+# Everyone on the trip: tagged with the trip, or with any of the group's names
+GROUP = ["VV", "Lydia", "Dipali", "Samir", "Kara"]
 FILTER = [{"field": "tag", "key": "trip", "relation": "=", "value": "ams26"}]
+for _n in GROUP:
+    FILTER += [{"operator": "OR"}, {"field": "tag", "key": "who", "relation": "=", "value": _n}]
+AUD = "ams26-aud2"  # bump when the audience rules change, so queued reminders are re-sent with them
 API = "https://api.onesignal.com"
 CET = dt.timezone(dt.timedelta(hours=1))  # Amsterdam in December
 
@@ -69,7 +74,7 @@ def epoch(local):
 
 
 def fingerprint(t, heading, body):
-    return str(uuid.uuid5(uuid.NAMESPACE_URL, f"ams26|{t}|{heading}|{body}"))
+    return str(uuid.uuid5(uuid.NAMESPACE_URL, f"{AUD}|{t}|{heading}|{body}"))
 
 
 def queued(key):
@@ -102,7 +107,7 @@ def audience(who):
 
 def send(key, heading, body, t=None, who=None):
     payload = {"app_id": APP_ID, "target_channel": "push", "filters": audience(who),
-               "headings": {"en": heading}, "contents": {"en": body}, "url": URL}
+               "headings": {"en": heading}, "contents": {"en": body}, "url": URL, "name": AUD}
     if t:
         payload["send_after"] = t + ":00 GMT+0100"
         payload["idempotency_key"] = fingerprint(t, heading, body)
@@ -165,7 +170,7 @@ def main():
     print("Cancelling reminders that are no longer in the plan:")
     for n in have:
         k = (n.get("send_after"), n.get("headings", {}).get("en"), n.get("contents", {}).get("en"))
-        if k in want:
+        if k in want and n.get("name") == AUD:
             del want[k]  # already queued exactly as planned
             continue
         r = call(key, "DELETE", f"/notifications/{n['id']}?app_id={APP_ID}")
