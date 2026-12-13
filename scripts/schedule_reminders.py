@@ -107,9 +107,9 @@ def audience(who):
     return f
 
 
-def send(key, heading, body, t=None, who=None):
+def send(key, heading, body, t=None, who=None, name=None):
     payload = {"app_id": APP_ID, "target_channel": "push", "filters": audience(who),
-               "headings": {"en": heading}, "contents": {"en": body}, "url": URL, "name": AUD}
+               "headings": {"en": heading}, "contents": {"en": body}, "url": URL, "name": name or AUD}
     if t:
         payload["send_after"] = t + ":00 GMT+0100"
         payload["idempotency_key"] = fingerprint(t, heading, body)
@@ -134,7 +134,7 @@ def main():
         at = os.environ.get("NUDGE_AT", "").strip() or None  # "YYYY-MM-DD HH:MM" Amsterdam time
         if not (title and msg):
             sys.exit("nudge needs title and message")
-        sys.exit(0 if send(key, title, msg, t=at, who=to or None) else 1)
+        sys.exit(0 if send(key, title, msg, t=at, who=to or None, name="ams26-nudge") else 1)
 
     if mode == "who":
         page = call(key, "GET", f"/players?app_id={APP_ID}&limit=300")
@@ -173,6 +173,8 @@ def main():
     ok = True
     print("Cancelling reminders that are no longer in the plan:")
     for n in have:
+        if n.get("name") == "ams26-nudge":
+            continue  # one-off nudges are not managed by the sync
         k = (n.get("send_after"), n.get("headings", {}).get("en"), n.get("contents", {}).get("en"))
         if k in want and n.get("name") == AUD:
             del want[k]  # already queued exactly as planned
