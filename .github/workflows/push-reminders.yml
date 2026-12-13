@@ -17,6 +17,9 @@ on:
       message:
         description: "nudge only: message"
         required: false
+      at:
+        description: "nudge only: Amsterdam time YYYY-MM-DD HH:MM (blank = now)"
+        required: false
 jobs:
   send:
     runs-on: ubuntu-latest
@@ -31,3 +34,4 @@ jobs:
           NUDGE_TO: ${{ inputs.to }}
           NUDGE_TITLE: ${{ inputs.title }}
           NUDGE_MESSAGE: ${{ inputs.message }}
+          NUDGE_AT: ${{ inputs.at }}

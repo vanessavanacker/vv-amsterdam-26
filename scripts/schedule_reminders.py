@@ -131,9 +131,10 @@ def main():
     if mode == "nudge":
         to = [n.strip() for n in os.environ.get("NUDGE_TO", "").split(",") if n.strip()]
         title, msg = os.environ.get("NUDGE_TITLE", "").strip(), os.environ.get("NUDGE_MESSAGE", "").strip()
-        if not (to and title and msg):
-            sys.exit("nudge needs to, title and message")
-        sys.exit(0 if send(key, title, msg, who=to) else 1)
+        at = os.environ.get("NUDGE_AT", "").strip() or None  # "YYYY-MM-DD HH:MM" Amsterdam time
+        if not (title and msg):
+            sys.exit("nudge needs title and message")
+        sys.exit(0 if send(key, title, msg, t=at, who=to or None) else 1)
 
     if mode == "who":
         page = call(key, "GET", f"/players?app_id={APP_ID}&limit=300")
