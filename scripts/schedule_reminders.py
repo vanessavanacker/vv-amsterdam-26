@@ -118,6 +118,12 @@ def send(key, heading, body, t=None, who=None, name=None, salt=""):
     if not ok and who and "not subscribed" in str(out.get("errors")):
         print(f"  {'waiting' if t else 'not sent'} {t or 'now':>16}  {heading:<28} no phone with reminders on is set to {' or '.join(who)}")
         return bool(t)
+    if ok and t:
+        chk = call(key, "GET", f"/notifications/{out.get('id', '')}?app_id={APP_ID}")
+        if chk.get("canceled") or chk.get("send_after") != epoch(t) or chk.get("headings", {}).get("en") != heading:
+            print(f"  NOT QUEUED {t:>16}  {heading:<28} OneSignal accepted the call but the read-back shows "
+                  f"canceled={chk.get('canceled')}, send_after={chk.get('send_after')} (wanted {epoch(t)})")
+            return False
     print(f"  {'queued' if t else 'sent  '} {t or 'now':>16}  {heading:<28} {'' if ok else out}")
     return ok
 
@@ -189,6 +195,25 @@ def main():
         ok &= send(key, r[1], r[2], r[0], r[3] if len(r) > 3 else None)
     if not want:
         print("  nothing new")
+    print("Verifying against OneSignal:")
+    seen = {}
+    for n in queued(key):
+        if n.get("name") == "ams26-nudge":
+            continue
+        k = (n.get("send_after"), n.get("headings", {}).get("en"), n.get("contents", {}).get("en"))
+        seen[k] = seen.get(k, 0) + 1
+    plan = {(epoch(r[0]), r[1], r[2]) for r in REMINDERS if epoch(r[0]) > now}
+    bad = False
+    for k in sorted(plan):
+        if seen.get(k, 0) != 1:
+            bad = True
+            print(f"  WRONG: '{k[1]}' is queued {seen.get(k, 0)} times, expected 1")
+    for k in sorted(set(seen) - plan):
+        bad = True
+        print(f"  WRONG: '{k[1]}' is queued but not in the plan")
+    if bad:
+        sys.exit("Queue does not match the plan")
+    print(f"  verified: all {len(plan)} future reminders queued exactly once, nothing extra")
     sys.exit(0 if ok else 1)
 
 
