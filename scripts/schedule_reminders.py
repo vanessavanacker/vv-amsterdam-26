@@ -75,8 +75,8 @@ def epoch(local):
     return int(dt.datetime.strptime(local, "%Y-%m-%d %H:%M").replace(tzinfo=CET).timestamp())
 
 
-def fingerprint(t, heading, body):
-    return str(uuid.uuid5(uuid.NAMESPACE_URL, f"{AUD}|{t}|{heading}|{body}"))
+def fingerprint(t, heading, body, salt=""):
+    return str(uuid.uuid5(uuid.NAMESPACE_URL, f"{AUD}|{t}|{heading}|{body}|{salt}"))
 
 
 def queued(key):
@@ -107,12 +107,12 @@ def audience(who):
     return f
 
 
-def send(key, heading, body, t=None, who=None, name=None):
+def send(key, heading, body, t=None, who=None, name=None, salt=""):
     payload = {"app_id": APP_ID, "target_channel": "push", "filters": audience(who),
                "headings": {"en": heading}, "contents": {"en": body}, "url": URL, "name": name or AUD}
     if t:
         payload["send_after"] = t + ":00 GMT+0100"
-        payload["idempotency_key"] = fingerprint(t, heading, body)
+        payload["idempotency_key"] = fingerprint(t, heading, body, salt)
     out = call(key, "POST", "/notifications?c=push", payload)
     ok = "errors" not in out and "http_error" not in out
     if not ok and who and "not subscribed" in str(out.get("errors")):
@@ -134,7 +134,9 @@ def main():
         at = os.environ.get("NUDGE_AT", "").strip() or None  # "YYYY-MM-DD HH:MM" Amsterdam time
         if not (title and msg):
             sys.exit("nudge needs title and message")
-        sys.exit(0 if send(key, title, msg, t=at, who=to or None, name="ams26-nudge") else 1)
+        # salt with the run id: a cancelled nudge requeued later must get a fresh idempotency key
+        sys.exit(0 if send(key, title, msg, t=at, who=to or None, name="ams26-nudge",
+                           salt=os.environ.get("GITHUB_RUN_ID", "")) else 1)
 
     if mode == "who":
         page = call(key, "GET", f"/players?app_id={APP_ID}&limit=300")
