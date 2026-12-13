@@ -136,15 +136,16 @@ def main():
         sys.exit(0 if send(key, title, msg, who=to) else 1)
 
     if mode == "who":
-        for name in ["VV", "Lydia", "Dipali", "Samir", "Kara"]:
-            u = call(key, "GET", f"/apps/{APP_ID}/users/by/external_id/ams26-{name.lower()}")
-            if "http_error" in u:
-                print(f"  {name:<7} not signed in")
-                continue
-            tags = (u.get("properties") or {}).get("tags") or {}
-            subs = [x for x in u.get("subscriptions", []) if x.get("type", "").endswith("Push")]
-            on = sum(1 for x in subs if x.get("enabled"))
-            print(f"  {name:<7} phones with push on: {on}/{len(subs)}  tags: {tags}")
+        page = call(key, "GET", f"/players?app_id={APP_ID}&limit=300")
+        if "http_error" in page:
+            sys.exit(f"players lookup failed: {page}")
+        now = dt.datetime.now().timestamp()
+        for pl in sorted(page.get("players", []), key=lambda x: -(x.get("last_active") or 0)):
+            tags = pl.get("tags") or {}
+            last = dt.datetime.fromtimestamp(pl.get("last_active") or 0, CET).strftime("%b %d")
+            stale = "INVALID" if pl.get("invalid_identifier") else ("quiet" if now - (pl.get("last_active") or 0) > 7 * 86400 else "active")
+            print(f"  device {pl.get('id','')[:8]}  who={tags.get('who','-'):<7} trip={tags.get('trip','-'):<6} "
+                  f"mode={tags.get('mode','-'):<12} last seen {last}  {stale}")
         sys.exit(0)
 
     if mode == "test":
