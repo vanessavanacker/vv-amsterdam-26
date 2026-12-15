@@ -636,13 +636,13 @@ async function weather(){
  const today=new Date(),horizon=new Date(today.getTime()+15*864e5);
  const s0=ymd(today)>'2026-12-21'?ymd(today):'2026-12-21',s1=ymd(horizon)<'2026-12-23'?ymd(horizon):'2026-12-23';
  const base='https://api.open-meteo.com/v1/forecast?latitude=52.3586&longitude=4.8795&timezone=Europe%2FAmsterdam&temperature_unit=fahrenheit&current=temperature_2m,weather_code';
- const url=s0<=s1?base+`&daily=temperature_2m_max,temperature_2m_min,weather_code,precipitation_probability_max&start_date=${s0}&end_date=${s1}`:base;
+ const url=s0<=s1?base+`&daily=temperature_2m_max,temperature_2m_min,weather_code,precipitation_probability_max,sunrise,sunset&start_date=${s0}&end_date=${s1}`:base;
  try{
   const r=await fetch(url);if(!r.ok)throw 0;const j=await r.json();
   const c=j.current;if(c){const f=Math.round(c.temperature_2m),cc=Math.round((c.temperature_2m-32)*5/9);wxNow=`<b>${f}°F</b>${cc}°C · ${WMO(c.weather_code)}<br>Amsterdam now`;}
   const el=document.getElementById('wx');
   if(j.daily)el.innerHTML=j.daily.time.map((d,i)=>{if(j.daily.temperature_2m_max[i]==null)return `<div><b>${new Date(d+'T12:00:00Z').toLocaleDateString('en-US',{weekday:'short',day:'numeric',timeZone:'UTC'})}</b>Forecast soon</div>`;const hi=Math.round(j.daily.temperature_2m_max[i]),lo=Math.round(j.daily.temperature_2m_min[i]);
-   return `<div><b>${new Date(d+'T12:00:00Z').toLocaleDateString('en-US',{weekday:'short',day:'numeric',timeZone:'UTC'})} · ${hi}°/${lo}°F</b>${Math.round((hi-32)*5/9)}°/${Math.round((lo-32)*5/9)}°C · ${WMO(j.daily.weather_code[i])} · ${j.daily.precipitation_probability_max[i]??'–'}% rain</div>`;}).join('');
+   return `<div><b>${new Date(d+'T12:00:00Z').toLocaleDateString('en-US',{weekday:'short',day:'numeric',timeZone:'UTC'})} · ${hi}°/${lo}°F</b>${Math.round((hi-32)*5/9)}°/${Math.round((lo-32)*5/9)}°C · ${WMO(j.daily.weather_code[i])} · ${j.daily.precipitation_probability_max[i]??'–'}% rain${j.daily.sunrise&&j.daily.sunrise[i]?` · ☀ ${j.daily.sunrise[i].slice(11)}–${j.daily.sunset[i].slice(11)}`:''}</div>`;}).join('');
   else el.innerHTML=`<div>Trip forecast appears from Dec 6</div>`;
  }catch(e){wxNow='';}
  nowCard();
