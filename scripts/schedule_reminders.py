@@ -20,7 +20,7 @@ GROUP = ["VV", "Lydia", "Dipali", "Samir", "Kara"]
 FILTER = [{"field": "tag", "key": "trip", "relation": "=", "value": "ams26"}]
 for _n in GROUP:
     FILTER += [{"operator": "OR"}, {"field": "tag", "key": "who", "relation": "=", "value": _n}]
-AUD = "ams26-aud2"  # bump when the audience rules change, so queued reminders are re-sent with them
+AUD = "ams26-aud3"  # bump when the audience rules change, so queued reminders are re-sent with them
 API = "https://api.onesignal.com"
 CET = dt.timezone(dt.timedelta(hours=1))  # Amsterdam in December
 
@@ -50,8 +50,10 @@ REMINDERS = [
      "Slow morning, Stoop & Stoop for lunch, then dinner across the IJ at Cornerstore. Ferry selfie optional."),
     ("2026-12-23 12:00", "Stamppot is calling",
      "Stoop & Stoop at 12:30, table for 6. Lange Leidsedwarsstraat 82, about 10 minutes by taxi."),
+    ("2026-12-23 16:00", "Safe travels, you two",
+     "Dipali & Samir: flight at 19:30, leave the centre by 16:45. It was a pleasure doing Amsterdam with you.", ["Dipali", "Samir"]),
     ("2026-12-23 17:45", "Northbound",
-     "Cornerstore at 19:00, Papaverweg 11 in Noord. Taxi is 15 minutes, the ferry is the scenic route."),
+     "Cornerstore at 19:00, Papaverweg 11 in Noord. Taxi is 15 minutes, the ferry is the scenic route.", ["VV", "Lydia", "Kara"]),
     # Only VV & Lydia
     ("2026-12-24 07:45", "Road trip day",
      "Taxi to Schiphol by 08:15, Sixt pick-up at 09:00 (Schiphol Plaza). Licences and passports, both of you.", ["VV", "Lydia"]),
