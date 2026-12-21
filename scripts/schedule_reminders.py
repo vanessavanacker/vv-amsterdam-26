@@ -46,6 +46,8 @@ REMINDERS = [
      "Speakeasies don't do walk-ins. Text +31 6 3404 5122 for a table around 21:00."),
     ("2026-12-22 17:30", "Rijsttafel roll call",
      "Blauw at 18:00, table for 4, out by 20:00. There will be many small bowls. Pace yourselves."),
+    ("2026-12-22 20:15", "All aboard at 21:00",
+     "Stromma cruise from Leidsebosje 2, Leidseplein. Taxi from Blauw is about 10 minutes — boats don't do Amsterdam time."),
     ("2026-12-23 09:30", "Last day, make it count",
      "Slow morning, Stoop & Stoop for lunch, then dinner across the IJ at Cornerstore. Ferry selfie optional."),
     ("2026-12-23 12:00", "Stamppot is calling",

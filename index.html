@@ -244,6 +244,8 @@ const P=[
   d:'Max Mara inside De Bijenkorf on Dam Square, with Prada and the smaller Hermès shop in the same building.'},
  {n:'Moooi Amsterdam',cat:'gift',ar:'rem',ad:'Utrechtsestraat 145-147',la:52.3612596,lo:4.8995173,h:['Closed','10:00–17:00 · by appointment','10:00–17:00 · by appointment'],ph:'+31 20 528 7760',
   d:'Dutch design flagship: Moooi lighting, furniture, carpets and smaller gifts. Open by appointment Tue–Sat, so book ahead or ring the bell. Closed Mondays.'},
+ {n:'Light Festival cruise',cat:'see',ar:'rem',ad:'Leidsebosje 2 (Stromma Leidseplein)',la:52.36255,lo:4.88105,h:['–','21:00–22:15','–'],res:true,bkAt:'2026-12-22T21:00',bk:'Tue Dec 22, 21:00–22:15 · Stromma Signature, 5 people · booking MKMI27 · e-tickets by email',
+  d:'Booked Light Festival canal cruise. Departs Stromma Leidseplein at 21:00 sharp — be at the dock by 20:45. Dress warm; the night is on the water.'},
  {n:'Lanskroon',cat:'gift',ar:'dam',ad:'Singel 385',la:52.3687971,lo:4.8881758,h:['09:00–17:00','09:00–17:00','09:00–17:00'],ph:'+31 20 623 7743',
   d:'Canal-side bakery near Spui known for its big, crisp stroopwafels, made fresh. A few seats inside for coffee; tins travel well as gifts.'},
  {n:'The Frozen Fountain',cat:'gift',ar:'jor',ad:'Prinsengracht 645',la:52.3674338,lo:4.8828506,h:['Closed','Closed','11:00–18:00'],ph:'+31 20 622 9375',
@@ -264,7 +266,7 @@ const PLAN=[
   ['10:00','Stedelijk Museum','Booked: Kusama, entry 10:00–10:15. Next door to the hotel',120],
   ['14:30','Prada at De Bijenkorf','Prada, Valentino, Moncler and the smaller Hermès, all inside De Bijenkorf',120],
   ['18:00','Restaurant Blauw','Booked for 4. Table must be returned by 20:00',120],
-  ['20:30','Light Festival','Walk or take a canal cruise to see the lights',90],
+  ['21:00','Light Festival cruise','Booked. Stromma Signature for 5 from Leidsebosje 2 — dock by 20:45. Taxi from Blauw about 10 min',75],
   ['22:30','Bar Oldenhof','Walk-in; leave your number if it’s full',90]]},
  {d:'Wed 23 · Slow day, Dutch lunch, dinner in Noord',date:'2026-12-23',s:[
   ['11:00','Mandarin Oriental Conservatorium','Free morning; any shopping still left',90],
@@ -284,7 +286,7 @@ const ONWARD=[
   {at:'2026-12-27T17:15',dur:60,lbl:'DL9358 / KL643 to New York JFK',d:'Sun 27',txt:'Operated by KLM, so check in with KLM. Departure time about 17:15; confirm on the booking',track:'https://www.flightradar24.com/data/flights/kl643'}]}];
 /* Amsterdam is UTC+1 in December */
 const EVENTS=PLAN.flatMap(day=>day.s.map(([t,n,why,dur])=>{const st=new Date(day.date+'T'+t+':00+01:00');
- return {n,lbl:({'Celine':'Shopping on P.C. Hooftstraat','Stedelijk Museum':'Kusama at the Stedelijk','Prada at De Bijenkorf':'Shopping at De Bijenkorf','Mandarin Oriental Conservatorium':'Mandarin Oriental','Light Festival':'Amsterdam Light Festival'})[n]||n,why,st,en:new Date(st.getTime()+dur*60000),booked:/^Booked/.test(why),day:day.d.split(' · ')[0]};}));
+ return {n,lbl:({'Celine':'Shopping on P.C. Hooftstraat','Stedelijk Museum':'Kusama at the Stedelijk','Prada at De Bijenkorf':'Shopping at De Bijenkorf','Mandarin Oriental Conservatorium':'Mandarin Oriental','Light Festival cruise':'Light Festival canal cruise'})[n]||n,why,st,en:new Date(st.getTime()+dur*60000),booked:/^Booked/.test(why),day:day.d.split(' · ')[0]};}));
 
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const TZ='Europe/Amsterdam';
