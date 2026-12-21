@@ -39,7 +39,7 @@ REMINDERS = [
     ("2026-12-21 18:45", "Greenhouse o'clock",
      "De Kas at 19:30. Taxi out of the Mandarin by 19:10, the vegetables won't wait."),
     ("2026-12-22 08:30", "Tuesday, fully loaded",
-     "Kusama 10:00, Bijenkorf 14:30, Blauw 18:00, canal lights, then a speakeasy. Hydrate accordingly."),
+     "Kusama 10:00, brunch at Ted’s 12:00, Bijenkorf 14:30, Blauw 18:00, lights cruise 21:00, then a speakeasy. Hydrate accordingly."),
     ("2026-12-22 09:40", "Dots incoming",
      "Kusama at 10:00, entry by 10:15. It's next door, so 'traffic' is not an excuse."),
     ("2026-12-22 15:00", "Psst. Door 74.",
