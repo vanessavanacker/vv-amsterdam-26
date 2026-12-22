@@ -247,7 +247,9 @@ const P=[
   d:'Dutch design flagship: Moooi lighting, furniture, carpets and smaller gifts. Open by appointment Tue–Sat, so book ahead or ring the bell. Closed Mondays.'},
  {n:'Light Festival cruise',cat:'see',ar:'rem',ad:'Leidsebosje 2 (Stromma Leidseplein)',la:52.36255,lo:4.88105,h:['–','21:00–22:15','–'],res:true,bkAt:'2026-12-22T21:00',bk:'Tue Dec 22, 21:00–22:15 · Stromma Signature, 5 people · booking MKMI27 · e-tickets by email',
   d:'Booked Light Festival canal cruise. Departs Stromma Leidseplein at 21:00 sharp — be at the dock by 20:45. Dress warm; the night is on the water.'},
- {n:'Ted’s De Pijp',cat:'eat',ar:'pijp',ad:'Quellijnstraat 104',la:52.3556,lo:4.8903,h:['≈09:00–16:00','≈09:00–16:00','≈09:00–16:00'],res:true,bkAt:'2026-12-22T12:00',bk:'Tue Dec 22, 12:00 · 5 people · booked by Kara',
+ {n:'Restaurant Hendrik',cat:'eat',ar:'mq',ad:'Ruysdaelstraat 50-56',la:52.3540772,lo:4.8831573,h:['Closed','12:00–22:30','12:00–22:30'],ph:'+31 20 341 3586',bkAt:'2026-12-22T12:00',bk:'Tue Dec 22, 12:00 · lunch',
+  d:'Old-Dutch pancakes, sweet and savoury, plus Dutch classics, in the former Le Garage. A short walk from the Stedelijk.'},
+ {n:'Ted’s De Pijp',cat:'eat',ar:'pijp',ad:'Quellijnstraat 104',la:52.3556,lo:4.8903,h:['≈09:00–16:00','≈09:00–16:00','≈09:00–16:00'],
   d:'All-day brunch spot in De Pijp, a street off the Albert Cuyp market. Boozy brunch classics; the market is right there for a wander after.'},
  {n:'Lanskroon',cat:'gift',ar:'dam',ad:'Singel 385',la:52.3687971,lo:4.8881758,h:['09:00–17:00','09:00–17:00','09:00–17:00'],ph:'+31 20 623 7743',
   d:'Canal-side bakery near Spui known for its big, crisp stroopwafels, made fresh. A few seats inside for coffee; tins travel well as gifts.'},
@@ -267,7 +269,7 @@ const PLAN=[
   ['22:30','Mandarin Oriental Conservatorium','Nightcap back at the hotel',60]]},
  {d:'Tue 22 · Kusama, Dam Square, rijsttafel, lights, speakeasy',date:'2026-12-22',s:[
   ['10:00','Stedelijk Museum','Booked: Kusama, entry 10:00–10:15. Next door to the hotel',120],
-  ['12:00','Ted’s De Pijp','Booked for 5 by Kara. Brunch in De Pijp — about 10 min by taxi from the Stedelijk',90],
+  ['12:00','Restaurant Hendrik','Lunch: Dutch pancakes and classics. Ruysdaelstraat 50-56, under 10 min on foot from the Stedelijk',90],
   ['14:30','Prada at De Bijenkorf','Prada, Valentino, Moncler and the smaller Hermès, all inside De Bijenkorf',120],
   ['18:00','Restaurant Blauw','Booked for 4. Table must be returned by 20:00',120],
   ['21:00','Light Festival cruise','Booked. Stromma Signature for 5 from Leidsebosje 2 — dock by 20:45. Taxi from Blauw about 10 min',75],
@@ -366,7 +368,7 @@ function drawPlan(){const IP=plannedIdeas(),dayKey=['mon','tue','wed'],SL={morni
  ideaRow=(x,di)=>{const m=x.match,closed=m&&di!=null&&m.h&&m.h[di]==='Closed';return `<div class="t">${(SL[x.slot]||SL.any)[0]}</div><div class="what"><button data-go="${m?m.id:x.id}">${esc(m?m.n:x.n)}</button><small>${m?'Moved here from Ideas':'From Ideas'} · suggested by ${esc(x.by)}${closed?' · <b style="color:var(--red)">Listed as closed this day, so check before going</b>':''}</small></div>`;},
  mins=t=>{const[h,m]=t.split(':').map(Number);return h*60+m;};
 /* One lunch, one dinner, one after-dinner drink per day: a planned idea in that slot replaces the unbooked one */
-const MEAL={lunch:r=>{const m=mins(r[0]),p=P.find(x=>x.n===r[1]);return m>=690&&m<=870&&p&&p.cat==='eat'&&!p.res;},
+const MEAL={lunch:r=>{const m=mins(r[0]),p=P.find(x=>x.n===r[1]);return m>=690&&m<=870&&p&&p.cat==='eat'&&!p.res&&!p.bkAt;},
  dinner:r=>{const m=mins(r[0]),p=P.find(x=>x.n===r[1]);return m>=1050&&m<=1230&&p&&p.cat==='eat'&&!p.res;},
  late:r=>{const m=mins(r[0]),p=P.find(x=>x.n===r[1]);return m>=1230&&p&&p.cat==='drink'&&!p.res;}};
 const slotTaken=(k,sl)=>IP.some(x=>x.day===k&&x.slot===sl),dropBase=(k,r)=>Object.keys(MEAL).some(sl=>slotTaken(k,sl)&&MEAL[sl](r));
